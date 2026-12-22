@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
-import emblem from "@/assets/mw-grow-mark.png.asset.json";
+import { mwGrowMarkPng as emblem } from "@/assets/media";
 import { cn } from "@/lib/utils";
 
 export function Logo({ className }: { className?: string }) {

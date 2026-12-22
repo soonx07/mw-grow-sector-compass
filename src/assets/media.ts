@@ -1,0 +1,20 @@
+// Local media travels with the repository for independent VPS hosting.
+export const approachJpg = { url: "/media/approach.jpg" } as const;
+export const heroConsultingJpg = { url: "/media/hero-consulting.jpg" } as const;
+export const heroConsultingMp4 = { url: "/media/hero-consulting.mp4" } as const;
+export const heroFinanceJpg = { url: "/media/hero-finance.jpg" } as const;
+export const heroGrowthJpg = { url: "/media/hero-growth.jpg" } as const;
+export const insightPlanningJpg = { url: "/media/insight-planning.jpg" } as const;
+export const insightWorkshopJpg = { url: "/media/insight-workshop.jpg" } as const;
+export const letsConnectJpg = { url: "/media/lets-connect.jpg" } as const;
+export const mwGrowMarkPng = { url: "/media/mw-grow-mark.png" } as const;
+export const partnershipJpg = { url: "/media/partnership.jpg" } as const;
+export const promiseJpg = { url: "/media/promise.jpg" } as const;
+export const scaleWithPurposeJpg = { url: "/media/scale-with-purpose.jpg" } as const;
+export const scaleWithPurposeMp4 = { url: "/media/scale-with-purpose.mp4" } as const;
+export const sectorEducationJpg = { url: "/media/sector-education.jpg" } as const;
+export const sectorFinanceJpg = { url: "/media/sector-finance.jpg" } as const;
+export const sectorHealthJpg = { url: "/media/sector-health.jpg" } as const;
+export const sectorRetailJpg = { url: "/media/sector-retail.jpg" } as const;
+export const sectorServiceJpg = { url: "/media/sector-service.jpg" } as const;
+export const whoWeAreJpg = { url: "/media/who-we-are.jpg" } as const;

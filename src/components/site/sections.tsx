@@ -2,8 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { BarChart3, Layers, Lightbulb, Pause, Play, Sparkles, Target } from "lucide-react";
 import { useRef, useState } from "react";
 
-import scaleVideo from "@/assets/scale-with-purpose.mp4.asset.json";
-import scaleImg from "@/assets/scale-with-purpose.jpg.asset.json";
+import { scaleWithPurposeMp4 as scaleVideo } from "@/assets/media";
+import { scaleWithPurposeJpg as scaleImg } from "@/assets/media";
 import { sectors } from "@/lib/sectors";
 
 import { ArrowBadge, Eyebrow, PillLink } from "./primitives";

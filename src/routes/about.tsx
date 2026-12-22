@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import heroImg from "@/assets/hero-finance.jpg.asset.json";
-import whoImg from "@/assets/who-we-are.jpg.asset.json";
+import { heroFinanceJpg as heroImg } from "@/assets/media";
+import { whoWeAreJpg as whoImg } from "@/assets/media";
 import { ContactSection } from "@/components/site/ContactSection";
 import { Eyebrow, PageHero } from "@/components/site/primitives";
 import { Philosophy, ScaleBanner, Stats } from "@/components/site/sections";

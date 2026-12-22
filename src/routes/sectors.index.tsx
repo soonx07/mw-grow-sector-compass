@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
-import heroImg from "@/assets/hero-growth.jpg.asset.json";
+import { heroGrowthJpg as heroImg } from "@/assets/media";
 import { ContactSection } from "@/components/site/ContactSection";
 import { ArrowBadge, PageHero } from "@/components/site/primitives";
 import { sectors } from "@/lib/sectors";

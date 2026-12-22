@@ -1,12 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Quote, TrendingUp } from "lucide-react";
 
-import approachImg from "@/assets/approach.jpg.asset.json";
-import planningImg from "@/assets/insight-planning.jpg.asset.json";
-import workshopImg from "@/assets/insight-workshop.jpg.asset.json";
-import partnershipImg from "@/assets/partnership.jpg.asset.json";
-import promiseImg from "@/assets/promise.jpg.asset.json";
-import whoImg from "@/assets/who-we-are.jpg.asset.json";
+import { approachJpg as approachImg } from "@/assets/media";
+import { insightPlanningJpg as planningImg } from "@/assets/media";
+import { insightWorkshopJpg as workshopImg } from "@/assets/media";
+import { partnershipJpg as partnershipImg } from "@/assets/media";
+import { promiseJpg as promiseImg } from "@/assets/media";
+import { whoWeAreJpg as whoImg } from "@/assets/media";
 import { ContactSection } from "@/components/site/ContactSection";
 import { Hero } from "@/components/site/Hero";
 import { ArrowBadge, Eyebrow, PillLink } from "@/components/site/primitives";

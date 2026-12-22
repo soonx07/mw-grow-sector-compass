@@ -4,7 +4,7 @@ import { CheckCircle2, MessageSquareText, Phone } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
-import connectImg from "@/assets/lets-connect.jpg.asset.json";
+import { letsConnectJpg as connectImg } from "@/assets/media";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { submitContact } from "@/lib/contact.functions";
 import { contactSchema, type ContactInput } from "@/lib/contact.schema";

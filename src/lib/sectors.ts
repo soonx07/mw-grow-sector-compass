@@ -1,10 +1,10 @@
 import { GraduationCap, HeartPulse, Handshake, Landmark, ShoppingBag, type LucideIcon } from "lucide-react";
 
-import education from "@/assets/sector-education.jpg.asset.json";
-import finance from "@/assets/sector-finance.jpg.asset.json";
-import health from "@/assets/sector-health.jpg.asset.json";
-import retail from "@/assets/sector-retail.jpg.asset.json";
-import service from "@/assets/sector-service.jpg.asset.json";
+import { sectorEducationJpg as education } from "@/assets/media";
+import { sectorFinanceJpg as finance } from "@/assets/media";
+import { sectorHealthJpg as health } from "@/assets/media";
+import { sectorRetailJpg as retail } from "@/assets/media";
+import { sectorServiceJpg as service } from "@/assets/media";
 
 export type Sector = {
   slug: string;

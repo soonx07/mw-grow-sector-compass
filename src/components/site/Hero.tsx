@@ -1,10 +1,10 @@
 import { Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import heroVideo from "@/assets/hero-consulting.mp4.asset.json";
-import heroConsulting from "@/assets/hero-consulting.jpg.asset.json";
-import heroFinance from "@/assets/hero-finance.jpg.asset.json";
-import heroGrowth from "@/assets/hero-growth.jpg.asset.json";
+import { heroConsultingMp4 as heroVideo } from "@/assets/media";
+import { heroConsultingJpg as heroConsulting } from "@/assets/media";
+import { heroFinanceJpg as heroFinance } from "@/assets/media";
+import { heroGrowthJpg as heroGrowth } from "@/assets/media";
 import { cn } from "@/lib/utils";
 
 import { PillLink } from "./primitives";

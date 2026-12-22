@@ -32,4 +32,4 @@ use the editor.
 ## Project rules
 - Marketing pages are built from shared pieces in `src/components/site/`; sector and brand content lives in `src/lib/sectors.ts` and `src/lib/site.ts`, so pages never hard-code it. Why: one edit updates every page, menu and footer.
 - Form submissions go through server functions in `src/lib/contact.functions.ts` that insert with the admin client; tables have RLS on and no visitor policies. Why: visitors must never read enquiries.
-- Photos and videos are CDN asset pointers in `src/assets/*.asset.json`; only the favicon is a real file in `public/`. Why: keeps media out of the repository.
+- Photos, videos and the logo are served from `public/media/` through `src/assets/media.ts`; retain the original CDN pointers as provenance. Why: independent VPS deployments must not rely on Lovable-only asset routes.
