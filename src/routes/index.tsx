@@ -47,7 +47,7 @@ function IntroCards() {
               <ArrowBadge />
             </div>
             <h2 className="mt-4 max-w-[16ch] text-[1.4rem] leading-snug font-medium">
-              A Growth Partner for Ambitious Businesses
+              A Growth Partner for Ambitious Businesse's
             </h2>
           </div>
           <img
