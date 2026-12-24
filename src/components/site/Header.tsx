@@ -128,18 +128,18 @@ export function Header() {
                     </Link>
                   </SheetClose>
                 ) : (
-                  <>
+                  <div className="mt-4 grid grid-cols-2 gap-3 border-t border-primary-foreground/15 pt-5 text-base font-semibold">
                     <SheetClose asChild>
-                      <Link to="/auth" className="py-2">
+                      <Link to="/auth" className="flex min-h-14 items-center justify-center rounded-xl border border-primary-foreground/30 bg-primary-foreground/10 px-3 py-3 text-primary-foreground transition-colors hover:bg-primary-foreground/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
                         Login
                       </Link>
                     </SheetClose>
                     <SheetClose asChild>
-                      <Link to="/register" className="py-2 text-accent">
+                      <Link to="/register" className="flex min-h-14 items-center justify-center rounded-xl border border-accent bg-accent px-3 py-3 text-accent-foreground shadow-soft transition-colors hover:bg-gold-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
                         Join Now
                       </Link>
                     </SheetClose>
-                  </>
+                  </div>
                 )}
               </nav>
             </SheetContent>
