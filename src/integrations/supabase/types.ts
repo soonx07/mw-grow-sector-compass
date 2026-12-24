@@ -14,6 +14,38 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_invites: {
+        Row: {
+          created_at: string
+          email: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+        }
+        Relationships: []
+      }
+      brokerage_levels: {
+        Row: {
+          level: number
+          percent: number
+        }
+        ComputedFields: never
+        Insert: {
+          level: number
+          percent: number
+        }
+        Update: {
+          level?: number
+          percent?: number
+        }
+        Relationships: []
+      }
       contact_submissions: {
         Row: {
           company: string | null
@@ -48,6 +80,61 @@ export type Database = {
         }
         Relationships: []
       }
+      investments: {
+        Row: {
+          account: string
+          accrual_start: string
+          amount: number
+          created_at: string
+          currency: string
+          id: string
+          payment_id: string
+          source: string
+          txn_ref: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          account: string
+          accrual_start?: string
+          amount: number
+          created_at?: string
+          currency?: string
+          id?: string
+          payment_id: string
+          source: string
+          txn_ref?: string
+          user_id: string
+        }
+        Update: {
+          account?: string
+          accrual_start?: string
+          amount?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          payment_id?: string
+          source?: string
+          txn_ref?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "investments_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: false
+            referencedRelation: "payment_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "investments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       newsletter_subscribers: {
         Row: {
           created_at: string
@@ -67,8 +154,106 @@ export type Database = {
         }
         Relationships: []
       }
+      payment_requests: {
+        Row: {
+          account: string | null
+          admin_note: string | null
+          amount: number
+          created_at: string
+          currency: string
+          decided_at: string | null
+          decided_by: string | null
+          id: string
+          kind: string
+          payment_reference: string
+          status: string
+          txn_ref: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          account?: string | null
+          admin_note?: string | null
+          amount: number
+          created_at?: string
+          currency?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          kind: string
+          payment_reference: string
+          status?: string
+          txn_ref?: string
+          user_id: string
+        }
+        Update: {
+          account?: string | null
+          admin_note?: string | null
+          amount?: number
+          created_at?: string
+          currency?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          kind?: string
+          payment_reference?: string
+          status?: string
+          txn_ref?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      plan_settings: {
+        Row: {
+          activation_amount: number
+          activation_long: number
+          activation_short: number
+          id: boolean
+          payment_instructions: string
+          payouts_live: boolean
+          short_roi_monthly_pct: number
+          topup_min: number
+          topup_step: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          activation_amount?: number
+          activation_long?: number
+          activation_short?: number
+          id?: boolean
+          payment_instructions?: string
+          payouts_live?: boolean
+          short_roi_monthly_pct?: number
+          topup_min?: number
+          topup_step?: number
+          updated_at?: string
+        }
+        Update: {
+          activation_amount?: number
+          activation_long?: number
+          activation_short?: number
+          id?: boolean
+          payment_instructions?: string
+          payouts_live?: boolean
+          short_roi_monthly_pct?: number
+          topup_min?: number
+          topup_step?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
+          activated_at: string | null
           created_at: string
           full_name: string
           id: string
@@ -78,6 +263,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          activated_at?: string | null
           created_at?: string
           full_name: string
           id: string
@@ -86,6 +272,7 @@ export type Database = {
           sponsor_id?: string | null
         }
         Update: {
+          activated_at?: string | null
           created_at?: string
           full_name?: string
           id?: string
@@ -103,11 +290,74 @@ export type Database = {
           },
         ]
       }
+      reward_milestones: {
+        Row: {
+          active: boolean
+          clients: number
+          id: string
+          kind: string
+          title: string | null
+          volume_inr: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          clients: number
+          id?: string
+          kind: string
+          title?: string | null
+          volume_inr?: number | null
+        }
+        Update: {
+          active?: boolean
+          clients?: number
+          id?: string
+          kind?: string
+          title?: string | null
+          volume_inr?: number | null
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      admin_decide_payment: {
+        Args: { p_approve: boolean; p_id: string; p_note?: string }
+        Returns: undefined
+      }
+      admin_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          active_members: number
+          long_principal: number
+          members: number
+          pending_payments: number
+          short_principal: number
+          verified_deposits: number
+        }[]
+      }
+      cancel_payment: { Args: { p_id: string }; Returns: undefined }
       company_sponsor_code: {
         Args: Record<PropertyKey, never>
         Returns: string
@@ -128,9 +378,31 @@ export type Database = {
         }[]
       }
       get_my_team_count: { Args: Record<PropertyKey, never>; Returns: number }
+      get_my_team_levels: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          active: number
+          level: number
+          members: number
+          short_principal: number
+          volume: number
+        }[]
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      submit_activation: { Args: { p_reference: string }; Returns: string }
+      submit_topup: {
+        Args: { p_account: string; p_amount: number; p_reference: string }
+        Returns: string
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "member"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -257,6 +529,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "member"],
+    },
   },
 } as const
