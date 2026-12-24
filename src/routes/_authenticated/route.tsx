@@ -7,9 +7,11 @@ import {
   CirclePlus,
   FileText,
   GitBranch,
+  HandCoins,
   LayoutDashboard,
   LogOut,
   Network,
+  Settings,
   ShieldCheck,
   TrendingUp,
   UserRound,
@@ -53,6 +55,7 @@ type MemberPath =
   | "/membership"
   | "/investments"
   | "/top-up"
+  | "/withdraw"
   | "/brokerage"
   | "/team"
   | "/view-tree"
@@ -60,13 +63,15 @@ type MemberPath =
   | "/transactions"
   | "/profile"
   | "/welcome"
-  | "/admin";
+  | "/admin"
+  | "/settings";
 
 const MENU: { to: MemberPath; label: string; icon: LucideIcon }[] = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/membership", label: "Membership", icon: BadgeCheck },
   { to: "/investments", label: "Investments", icon: TrendingUp },
-  { to: "/top-up", label: "Top-Up", icon: CirclePlus },
+  { to: "/top-up", label: "Deposit", icon: CirclePlus },
+  { to: "/withdraw", label: "Withdraw", icon: HandCoins },
   { to: "/brokerage", label: "Brokerage Income", icon: Network },
   { to: "/team", label: "My Team & Referral", icon: Users },
   { to: "/view-tree", label: "View Tree", icon: GitBranch },
@@ -84,7 +89,9 @@ function MemberMenu() {
   const { setOpenMobile } = useSidebar();
   const signOut = useSignOut();
   const { data: status } = useQuery(myStatusQuery(user.id));
-  const items = status?.isAdmin ? [...MENU, { to: "/admin" as const, label: "Admin", icon: ShieldCheck }] : MENU;
+  const items = status?.isAdmin
+    ? [...MENU, { to: "/admin" as const, label: "Admin", icon: ShieldCheck }, { to: "/settings" as const, label: "Settings", icon: Settings }]
+    : MENU;
 
   return (
     <Sidebar className="print:hidden">

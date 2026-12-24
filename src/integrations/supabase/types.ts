@@ -154,6 +154,34 @@ export type Database = {
         }
         Relationships: []
       }
+      payment_methods: {
+        Row: {
+          details: string
+          enabled: boolean
+          method: string
+          pay_to: string
+          qr_path: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          details?: string
+          enabled?: boolean
+          method: string
+          pay_to?: string
+          qr_path?: string | null
+          updated_at?: string
+        }
+        Update: {
+          details?: string
+          enabled?: boolean
+          method?: string
+          pay_to?: string
+          qr_path?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       payment_requests: {
         Row: {
           account: string | null
@@ -165,9 +193,13 @@ export type Database = {
           decided_by: string | null
           id: string
           kind: string
+          method: string | null
+          paid_amount: number | null
+          paid_currency: string | null
           payment_reference: string
           status: string
           txn_ref: string
+          usd_inr_rate: number | null
           user_id: string
         }
         ComputedFields: never
@@ -181,9 +213,13 @@ export type Database = {
           decided_by?: string | null
           id?: string
           kind: string
+          method?: string | null
+          paid_amount?: number | null
+          paid_currency?: string | null
           payment_reference: string
           status?: string
           txn_ref?: string
+          usd_inr_rate?: number | null
           user_id: string
         }
         Update: {
@@ -196,9 +232,13 @@ export type Database = {
           decided_by?: string | null
           id?: string
           kind?: string
+          method?: string | null
+          paid_amount?: number | null
+          paid_currency?: string | null
           payment_reference?: string
           status?: string
           txn_ref?: string
+          usd_inr_rate?: number | null
           user_id?: string
         }
         Relationships: [
@@ -223,6 +263,8 @@ export type Database = {
           topup_min: number
           topup_step: number
           updated_at: string
+          usd_inr_rate: number
+          withdrawal_charge_pct: number
         }
         ComputedFields: never
         Insert: {
@@ -236,6 +278,8 @@ export type Database = {
           topup_min?: number
           topup_step?: number
           updated_at?: string
+          usd_inr_rate?: number
+          withdrawal_charge_pct?: number
         }
         Update: {
           activation_amount?: number
@@ -248,6 +292,8 @@ export type Database = {
           topup_min?: number
           topup_step?: number
           updated_at?: string
+          usd_inr_rate?: number
+          withdrawal_charge_pct?: number
         }
         Relationships: []
       }
@@ -337,14 +383,155 @@ export type Database = {
         }
         Relationships: []
       }
+      wallet_entries: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: string
+          note: string | null
+          txn_ref: string
+          user_id: string
+          withdrawal_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind: string
+          note?: string | null
+          txn_ref?: string
+          user_id: string
+          withdrawal_id?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          note?: string | null
+          txn_ref?: string
+          user_id?: string
+          withdrawal_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallet_entries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wallet_entries_withdrawal_id_fkey"
+            columns: ["withdrawal_id"]
+            isOneToOne: false
+            referencedRelation: "withdrawal_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      withdrawal_requests: {
+        Row: {
+          admin_note: string | null
+          amount: number
+          charge_amount: number
+          charge_pct: number
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          id: string
+          method: string
+          net_amount: number
+          payout_amount: number
+          payout_currency: string
+          payout_details: string
+          payout_reference: string | null
+          status: string
+          txn_ref: string
+          usd_inr_rate: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_note?: string | null
+          amount: number
+          charge_amount: number
+          charge_pct: number
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          method: string
+          net_amount: number
+          payout_amount: number
+          payout_currency: string
+          payout_details: string
+          payout_reference?: string | null
+          status?: string
+          txn_ref?: string
+          usd_inr_rate: number
+          user_id: string
+        }
+        Update: {
+          admin_note?: string | null
+          amount?: number
+          charge_amount?: number
+          charge_pct?: number
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          method?: string
+          net_amount?: number
+          payout_amount?: number
+          payout_currency?: string
+          payout_details?: string
+          payout_reference?: string | null
+          status?: string
+          txn_ref?: string
+          usd_inr_rate?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "withdrawal_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      admin_credit_wallet: {
+        Args: { p_amount: number; p_member_id: string; p_note: string }
+        Returns: string
+      }
       admin_decide_payment: {
         Args: { p_approve: boolean; p_id: string; p_note?: string }
         Returns: undefined
+      }
+      admin_decide_withdrawal: {
+        Args: {
+          p_approve: boolean
+          p_id: string
+          p_note?: string
+          p_reference?: string
+        }
+        Returns: undefined
+      }
+      admin_list_members: {
+        Args: { p_offset?: number; p_search?: string }
+        Returns: Json
       }
       admin_overview: {
         Args: Record<PropertyKey, never>
@@ -357,11 +544,14 @@ export type Database = {
           verified_deposits: number
         }[]
       }
+      admin_report: { Args: Record<PropertyKey, never>; Returns: Json }
       cancel_payment: { Args: { p_id: string }; Returns: undefined }
+      cancel_withdrawal: { Args: { p_id: string }; Returns: undefined }
       company_sponsor_code: {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      generate_member_id: { Args: Record<PropertyKey, never>; Returns: string }
       get_my_sponsor: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -392,6 +582,10 @@ export type Database = {
         Args: { p_offset?: number; p_parent?: string; p_search?: string }
         Returns: Json
       }
+      get_my_wallet_balance: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -399,9 +593,18 @@ export type Database = {
         }
         Returns: boolean
       }
-      submit_activation: { Args: { p_reference: string }; Returns: string }
-      submit_topup: {
-        Args: { p_account: string; p_amount: number; p_reference: string }
+      request_withdrawal: {
+        Args: { p_amount: number; p_details: string; p_method: string }
+        Returns: string
+      }
+      submit_deposit: {
+        Args: {
+          p_account?: string
+          p_kind: string
+          p_method: string
+          p_paid_amount: number
+          p_reference: string
+        }
         Returns: string
       }
     }

@@ -22,13 +22,19 @@ import { Route as AuthenticatedInvestmentsRouteImport } from './routes/_authenti
 import { Route as AuthenticatedMembershipRouteImport } from './routes/_authenticated/membership'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedRewardsRouteImport } from './routes/_authenticated/rewards'
+import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedTeamRouteImport } from './routes/_authenticated/team'
 import { Route as AuthenticatedTopUpRouteImport } from './routes/_authenticated/top-up'
 import { Route as AuthenticatedTransactionsRouteImport } from './routes/_authenticated/transactions'
 import { Route as AuthenticatedViewTreeRouteImport } from './routes/_authenticated/view-tree'
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
+import { Route as AuthenticatedWithdrawRouteImport } from './routes/_authenticated/withdraw'
+import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as SectorsIndexRouteImport } from './routes/sectors.index'
 import { Route as SectorsSlugRouteImport } from './routes/sectors.$slug'
+import { Route as AuthenticatedAdminInvestmentsRouteImport } from './routes/_authenticated/admin_.investments'
+import { Route as AuthenticatedAdminMembersRouteImport } from './routes/_authenticated/admin_.members'
+import { Route as AuthenticatedAdminReportsRouteImport } from './routes/_authenticated/admin_.reports'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -95,6 +101,11 @@ const AuthenticatedRewardsRoute = AuthenticatedRewardsRouteImport.update({
   path: '/rewards',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedTeamRoute = AuthenticatedTeamRouteImport.update({
   id: '/team',
   path: '/team',
@@ -121,6 +132,16 @@ const AuthenticatedWelcomeRoute = AuthenticatedWelcomeRouteImport.update({
   path: '/welcome',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedWithdrawRoute = AuthenticatedWithdrawRouteImport.update({
+  id: '/withdraw',
+  path: '/withdraw',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/admin/login',
+  path: '/admin/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SectorsIndexRoute = SectorsIndexRouteImport.update({
   id: '/sectors/',
   path: '/sectors/',
@@ -131,6 +152,24 @@ const SectorsSlugRoute = SectorsSlugRouteImport.update({
   path: '/sectors/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminInvestmentsRoute =
+  AuthenticatedAdminInvestmentsRouteImport.update({
+    id: '/admin_/investments',
+    path: '/admin/investments',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminMembersRoute =
+  AuthenticatedAdminMembersRouteImport.update({
+    id: '/admin_/members',
+    path: '/admin/members',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminReportsRoute =
+  AuthenticatedAdminReportsRouteImport.update({
+    id: '/admin_/reports',
+    path: '/admin/reports',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -145,13 +184,19 @@ export interface FileRoutesByFullPath {
   '/membership': typeof AuthenticatedMembershipRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/rewards': typeof AuthenticatedRewardsRoute
+  '/settings': typeof AuthenticatedSettingsRoute
   '/team': typeof AuthenticatedTeamRoute
   '/top-up': typeof AuthenticatedTopUpRoute
   '/transactions': typeof AuthenticatedTransactionsRoute
   '/view-tree': typeof AuthenticatedViewTreeRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
+  '/withdraw': typeof AuthenticatedWithdrawRoute
+  '/admin/login': typeof AdminLoginRoute
   '/sectors/$slug': typeof SectorsSlugRoute
   '/sectors/': typeof SectorsIndexRoute
+  '/admin/investments': typeof AuthenticatedAdminInvestmentsRoute
+  '/admin/members': typeof AuthenticatedAdminMembersRoute
+  '/admin/reports': typeof AuthenticatedAdminReportsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -166,13 +211,19 @@ export interface FileRoutesByTo {
   '/membership': typeof AuthenticatedMembershipRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/rewards': typeof AuthenticatedRewardsRoute
+  '/settings': typeof AuthenticatedSettingsRoute
   '/team': typeof AuthenticatedTeamRoute
   '/top-up': typeof AuthenticatedTopUpRoute
   '/transactions': typeof AuthenticatedTransactionsRoute
   '/view-tree': typeof AuthenticatedViewTreeRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
+  '/withdraw': typeof AuthenticatedWithdrawRoute
+  '/admin/login': typeof AdminLoginRoute
   '/sectors/$slug': typeof SectorsSlugRoute
   '/sectors': typeof SectorsIndexRoute
+  '/admin/investments': typeof AuthenticatedAdminInvestmentsRoute
+  '/admin/members': typeof AuthenticatedAdminMembersRoute
+  '/admin/reports': typeof AuthenticatedAdminReportsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -189,13 +240,19 @@ export interface FileRoutesById {
   '/_authenticated/membership': typeof AuthenticatedMembershipRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/rewards': typeof AuthenticatedRewardsRoute
+  '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/team': typeof AuthenticatedTeamRoute
   '/_authenticated/top-up': typeof AuthenticatedTopUpRoute
   '/_authenticated/transactions': typeof AuthenticatedTransactionsRoute
   '/_authenticated/view-tree': typeof AuthenticatedViewTreeRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
+  '/_authenticated/withdraw': typeof AuthenticatedWithdrawRoute
+  '/admin/login': typeof AdminLoginRoute
   '/sectors/$slug': typeof SectorsSlugRoute
   '/sectors/': typeof SectorsIndexRoute
+  '/_authenticated/admin_/investments': typeof AuthenticatedAdminInvestmentsRoute
+  '/_authenticated/admin_/members': typeof AuthenticatedAdminMembersRoute
+  '/_authenticated/admin_/reports': typeof AuthenticatedAdminReportsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -212,13 +269,19 @@ export interface FileRouteTypes {
     | '/membership'
     | '/profile'
     | '/rewards'
+    | '/settings'
     | '/team'
     | '/top-up'
     | '/transactions'
     | '/view-tree'
     | '/welcome'
+    | '/withdraw'
+    | '/admin/login'
     | '/sectors/$slug'
     | '/sectors/'
+    | '/admin/investments'
+    | '/admin/members'
+    | '/admin/reports'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -233,13 +296,19 @@ export interface FileRouteTypes {
     | '/membership'
     | '/profile'
     | '/rewards'
+    | '/settings'
     | '/team'
     | '/top-up'
     | '/transactions'
     | '/view-tree'
     | '/welcome'
+    | '/withdraw'
+    | '/admin/login'
     | '/sectors/$slug'
     | '/sectors'
+    | '/admin/investments'
+    | '/admin/members'
+    | '/admin/reports'
   id:
     | '__root__'
     | '/'
@@ -255,13 +324,19 @@ export interface FileRouteTypes {
     | '/_authenticated/membership'
     | '/_authenticated/profile'
     | '/_authenticated/rewards'
+    | '/_authenticated/settings'
     | '/_authenticated/team'
     | '/_authenticated/top-up'
     | '/_authenticated/transactions'
     | '/_authenticated/view-tree'
     | '/_authenticated/welcome'
+    | '/_authenticated/withdraw'
+    | '/admin/login'
     | '/sectors/$slug'
     | '/sectors/'
+    | '/_authenticated/admin_/investments'
+    | '/_authenticated/admin_/members'
+    | '/_authenticated/admin_/reports'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -271,6 +346,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ContactRoute: typeof ContactRoute
   RegisterRoute: typeof RegisterRoute
+  AdminLoginRoute: typeof AdminLoginRoute
   SectorsSlugRoute: typeof SectorsSlugRoute
   SectorsIndexRoute: typeof SectorsIndexRoute
 }
@@ -368,6 +444,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRewardsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/settings': {
+      id: '/_authenticated/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/team': {
       id: '/_authenticated/team'
       path: '/team'
@@ -403,6 +486,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWelcomeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/withdraw': {
+      id: '/_authenticated/withdraw'
+      path: '/withdraw'
+      fullPath: '/withdraw'
+      preLoaderRoute: typeof AuthenticatedWithdrawRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/admin/login': {
+      id: '/admin/login'
+      path: '/admin/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sectors/': {
       id: '/sectors/'
       path: '/sectors'
@@ -417,6 +514,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SectorsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin_/investments': {
+      id: '/_authenticated/admin_/investments'
+      path: '/admin/investments'
+      fullPath: '/admin/investments'
+      preLoaderRoute: typeof AuthenticatedAdminInvestmentsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin_/members': {
+      id: '/_authenticated/admin_/members'
+      path: '/admin/members'
+      fullPath: '/admin/members'
+      preLoaderRoute: typeof AuthenticatedAdminMembersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin_/reports': {
+      id: '/_authenticated/admin_/reports'
+      path: '/admin/reports'
+      fullPath: '/admin/reports'
+      preLoaderRoute: typeof AuthenticatedAdminReportsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -428,11 +546,16 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMembershipRoute: typeof AuthenticatedMembershipRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedRewardsRoute: typeof AuthenticatedRewardsRoute
+  AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedTeamRoute: typeof AuthenticatedTeamRoute
   AuthenticatedTopUpRoute: typeof AuthenticatedTopUpRoute
   AuthenticatedTransactionsRoute: typeof AuthenticatedTransactionsRoute
   AuthenticatedViewTreeRoute: typeof AuthenticatedViewTreeRoute
   AuthenticatedWelcomeRoute: typeof AuthenticatedWelcomeRoute
+  AuthenticatedWithdrawRoute: typeof AuthenticatedWithdrawRoute
+  AuthenticatedAdminInvestmentsRoute: typeof AuthenticatedAdminInvestmentsRoute
+  AuthenticatedAdminMembersRoute: typeof AuthenticatedAdminMembersRoute
+  AuthenticatedAdminReportsRoute: typeof AuthenticatedAdminReportsRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -443,11 +566,16 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMembershipRoute: AuthenticatedMembershipRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedRewardsRoute: AuthenticatedRewardsRoute,
+  AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedTeamRoute: AuthenticatedTeamRoute,
   AuthenticatedTopUpRoute: AuthenticatedTopUpRoute,
   AuthenticatedTransactionsRoute: AuthenticatedTransactionsRoute,
   AuthenticatedViewTreeRoute: AuthenticatedViewTreeRoute,
   AuthenticatedWelcomeRoute: AuthenticatedWelcomeRoute,
+  AuthenticatedWithdrawRoute: AuthenticatedWithdrawRoute,
+  AuthenticatedAdminInvestmentsRoute: AuthenticatedAdminInvestmentsRoute,
+  AuthenticatedAdminMembersRoute: AuthenticatedAdminMembersRoute,
+  AuthenticatedAdminReportsRoute: AuthenticatedAdminReportsRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -460,6 +588,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ContactRoute: ContactRoute,
   RegisterRoute: RegisterRoute,
+  AdminLoginRoute: AdminLoginRoute,
   SectorsSlugRoute: SectorsSlugRoute,
   SectorsIndexRoute: SectorsIndexRoute,
 }

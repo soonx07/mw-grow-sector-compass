@@ -2,6 +2,12 @@
 
 - [ ] Update the live VPS — requires the owner to pull changes, run the new database script on their own database, and restart the site.
 
+- [ ] Deposits by Bank / UPI / Crypto with scanner photos, UTR or hash and amount; $1 = ₹100 rate; withdrawal requests with a deduction charge; admin Settings menu.
+- [ ] Random Member IDs (like MW875623) for new members instead of a running series.
+- [ ] Make the member panel cards smaller on laptop and mobile.
+- [ ] Separate admin login at /admin opening the admin dashboard; admin access to all members, investments, business plan reports and full plan settings.
+- [ ] Admin account admin@admin.com — waits on the owner confirming they registered it, then admin rights are granted; the owner sets its password themselves.
+
 ## Business plan (membership platform)
 
 - [x] Phase 1a: registration (name, email, mobile, password, sponsor ID), login, welcome letter, member dashboard, referral link, direct team.

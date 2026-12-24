@@ -7,7 +7,28 @@ export const money = (n: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 }).format(n);
 
 export const rupees = (n: number) =>
-  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
+  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(n);
+
+export const PAY_METHODS = ["bank", "upi", "crypto"] as const;
+export type PayMethod = (typeof PAY_METHODS)[number];
+export const methodLabel = (method: string | null) =>
+  method === "bank" ? "Bank" : method === "upi" ? "UPI" : method === "crypto" ? "Crypto" : "—";
+
+/** Bank and UPI move rupees; crypto moves dollars. */
+export const methodCurrency = (method: PayMethod) => (method === "crypto" ? "USD" : "INR");
+export const paidMoney = (amount: number, currency: string | null) => (currency === "INR" ? rupees(amount) : money(amount));
+
+/** Dollars credited for what a member paid, at the saved dollar rate. */
+export const depositUsd = (method: PayMethod, paid: number, rate: number) => (method === "crypto" ? paid : round2(paid / rate));
+/** What a member must pay, in the method's currency, for a dollar amount. */
+export const usdToPaid = (method: PayMethod, usd: number, rate: number) => (method === "crypto" ? usd : round2(usd * rate));
+
+/** Charge, net amount and what is actually sent for a withdrawal. */
+export function withdrawalBreakdown(amount: number, chargePct: number, rate: number, method: PayMethod) {
+  const charge = round2((amount * chargePct) / 100);
+  const net = round2(amount - charge);
+  return { charge, net, payout: usdToPaid(method, net, rate), currency: methodCurrency(method) };
+}
 
 /** Returns why a top-up amount is not allowed, or null when it is. */
 export function topupError(amount: number, min: number, step: number): string | null {

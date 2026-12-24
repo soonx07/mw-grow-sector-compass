@@ -50,7 +50,7 @@ function DashboardPage() {
     { label: "Sponsor", value: sponsor?.member_id ?? "—", note: sponsor?.full_name ?? "", icon: UserCheck },
     { label: "Short-Term principal", value: money(inv.short), note: `${settings.short_roi_monthly_pct}% monthly rate`, icon: TrendingUp },
     { label: "Long-Term principal", value: money(inv.long), note: "Held in your Long-Term account", icon: Landmark },
-    { label: "Top-up total", value: money(inv.topups), note: "Verified top-ups", icon: CirclePlus },
+    { label: "Deposit total", value: money(inv.topups), note: "Verified deposits", icon: CirclePlus },
     { label: "Monthly ROI (preview)", value: money(monthlyRoi(inv.short, settings.short_roi_monthly_pct)), note: "Estimate, not yet payable", icon: Percent },
     { label: "Monthly brokerage (preview)", value: money(brokerage.total), note: "Estimate, not yet payable", icon: Network },
     { label: "Team members", value: String(totals.members), note: `${totals.active} active`, icon: Users },
@@ -78,7 +78,7 @@ function DashboardPage() {
         </div>
       )}
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {cards.map((c) => (
           <StatCard key={c.label} {...c} />
         ))}

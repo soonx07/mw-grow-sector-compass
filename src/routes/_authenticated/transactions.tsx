@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { MemberError, MemberNotFound } from "@/components/member/MemberError";
 import { accountLabel, kindLabel, PageHeader, panel, StatusBadge, td, th, theadRow } from "@/components/member/ui";
 import { supabase } from "@/integrations/supabase/client";
-import { money } from "@/lib/plan";
+import { methodLabel, money, paidMoney } from "@/lib/plan";
 import { myPaymentsQuery } from "@/lib/plan.queries";
 
 export const Route = createFileRoute("/_authenticated/transactions")({
@@ -36,19 +36,20 @@ function TransactionsPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Transactions" title="Your payments" text="Every activation and top-up payment you have submitted, with its verification status." />
+      <PageHeader eyebrow="Transactions" title="Your payments" text="Every activation and deposit payment you have submitted, with its verification status." />
       <section className={`${panel} mt-6`}>
         {payments.length === 0 ? (
           <p className="text-sm text-muted-foreground">You have not submitted any payments yet.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-left text-sm">
+            <table className="w-full min-w-[900px] text-left text-sm">
               <thead>
                 <tr className={theadRow}>
                   <th className={th}>Request</th>
                   <th className={th}>Type</th>
                   <th className={th}>Account</th>
                   <th className={th}>Amount</th>
+                  <th className={th}>Paid</th>
                   <th className={th}>Your reference</th>
                   <th className={th}>Submitted</th>
                   <th className={th}>Status</th>
@@ -64,6 +65,10 @@ function TransactionsPage() {
                     <td className={td}>{kindLabel(p.kind)}</td>
                     <td className={td}>{accountLabel(p.account)}</td>
                     <td className={td}>{money(p.amount)}</td>
+                    <td className={td}>
+                      {p.paid_amount !== null ? paidMoney(p.paid_amount, p.paid_currency) : "—"}
+                      <span className="block text-xs text-muted-foreground">{methodLabel(p.method)}</span>
+                    </td>
                     <td className="max-w-[14rem] py-3.5 pr-4 break-words">{p.payment_reference}</td>
                     <td className={`${td} text-muted-foreground`}>{format(new Date(p.created_at), "d MMM yyyy")}</td>
                     <td className="py-3.5 pr-4">

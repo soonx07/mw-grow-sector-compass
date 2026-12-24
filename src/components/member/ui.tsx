@@ -28,15 +28,15 @@ export function PageHeader({ eyebrow, title, text, action }: { eyebrow: string; 
 
 export function StatCard({ label, value, note, icon: Icon }: { label: string; value: string; note?: string; icon: LucideIcon }) {
   return (
-    <div className="rounded-[22px] bg-background p-6 shadow-soft">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-[11px] tracking-[0.06em] text-muted-foreground uppercase">{label}</p>
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-card text-purple">
-          <Icon className="size-[18px]" strokeWidth={1.75} />
+    <div className="min-w-0 rounded-2xl bg-background p-4 shadow-soft">
+      <div className="flex items-center justify-between gap-2">
+        <p className="min-w-0 text-[10px] leading-snug tracking-[0.06em] text-muted-foreground uppercase">{label}</p>
+        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-card text-purple">
+          <Icon className="size-3.5" strokeWidth={1.75} />
         </span>
       </div>
-      <p className="mt-5 text-[1.5rem] leading-none font-medium break-words">{value}</p>
-      <p className="mt-2 min-h-5 truncate text-sm text-muted-foreground">{note ?? ""}</p>
+      <p className="mt-2 text-lg leading-tight font-medium break-words">{value}</p>
+      {note && <p className="mt-0.5 truncate text-xs text-muted-foreground">{note}</p>}
     </div>
   );
 }
@@ -70,14 +70,3 @@ export function PreviewNote({ children }: { children: ReactNode }) {
 
 export const accountLabel = (account: string | null) => (account === "short" ? "Short-Term" : account === "long" ? "Long-Term" : "Short-Term + Long-Term");
 export const kindLabel = (kind: string) => (kind === "activation" ? "Membership activation" : "Top-up");
-
-export function PaymentInstructions({ text }: { text: string }) {
-  return (
-    <div className="rounded-2xl border border-border bg-card p-5">
-      <h3 className="text-sm font-medium">How to pay</h3>
-      <p className="mt-2 text-sm leading-relaxed whitespace-pre-line text-foreground/80">
-        {text.trim() || "Payment details have not been published yet. Please ask your sponsor or the company where to send your payment."}
-      </p>
-    </div>
-  );
-}

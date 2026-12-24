@@ -1,10 +1,23 @@
 import { describe, expect, it } from "vitest";
 
-import { brokeragePreview, milestoneProgress, monthlyRoi, topupError } from "@/lib/plan";
+import { brokeragePreview, depositUsd, milestoneProgress, monthlyRoi, topupError, usdToPaid, withdrawalBreakdown } from "@/lib/plan";
 
 const LEVELS = [10, 5, 4, 3, 2, 1, 1, 1, 1, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5].map((percent, i) => ({ level: i + 1, percent }));
 
 describe("business plan rules", () => {
+  it("converts rupees at $1 = Rs 100: Rs 2,000 by bank or UPI is $20", () => {
+    expect(depositUsd("bank", 2000, 100)).toBe(20);
+    expect(depositUsd("upi", 2000, 100)).toBe(20);
+    expect(usdToPaid("upi", 20, 100)).toBe(2000);
+  });
+  it("takes crypto amounts as dollars, whatever the rupee rate", () => {
+    expect(depositUsd("crypto", 20, 100)).toBe(20);
+    expect(usdToPaid("crypto", 20, 100)).toBe(20);
+  });
+  it("deducts the withdrawal charge and pays the rest: 5% of $100 leaves $95, Rs 9,500 by bank", () => {
+    expect(withdrawalBreakdown(100, 5, 100, "bank")).toEqual({ charge: 5, net: 95, payout: 9500, currency: "INR" });
+    expect(withdrawalBreakdown(100, 5, 100, "crypto")).toEqual({ charge: 5, net: 95, payout: 95, currency: "USD" });
+  });
   it("accepts top-ups of $10, $20, $100 and $1,000", () => {
     for (const amount of [10, 20, 100, 1000]) expect(topupError(amount, 10, 10)).toBeNull();
   });

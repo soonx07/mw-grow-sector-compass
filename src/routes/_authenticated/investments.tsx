@@ -50,7 +50,7 @@ function InvestmentsPage() {
         title="Your investment accounts"
         action={
           <Link to="/top-up" className={goldButton}>
-            Add a top-up
+            Add a deposit
           </Link>
         }
       />

@@ -2,17 +2,17 @@ import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-q
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { format } from "date-fns";
 import { CircleCheck } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { authField, authLabel } from "@/components/member/AuthShell";
+import { DepositForm } from "@/components/member/DepositForm";
 import { MemberError, MemberNotFound } from "@/components/member/MemberError";
-import { goldButton, navyButton, PageHeader, panel, PaymentInstructions, StatusBadge } from "@/components/member/ui";
+import { goldButton, navyButton, PageHeader, panel, StatusBadge } from "@/components/member/ui";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { myProfileQuery, mySponsorQuery } from "@/lib/member.queries";
-import { money } from "@/lib/plan";
-import { myInvestmentsQuery, myPaymentsQuery, myStatusQuery, planSettingsQuery } from "@/lib/plan.queries";
+import { methodLabel, money, paidMoney } from "@/lib/plan";
+import { myInvestmentsQuery, myPaymentsQuery, myStatusQuery, paymentMethodsQuery, planSettingsQuery } from "@/lib/plan.queries";
 
 export const Route = createFileRoute("/_authenticated/membership")({
   head: () => ({ meta: [{ title: "Membership — MW Grow" }, { name: "robots", content: "noindex" }] }),
@@ -24,6 +24,7 @@ export const Route = createFileRoute("/_authenticated/membership")({
       queryClient.ensureQueryData(myPaymentsQuery(user.id)),
       queryClient.ensureQueryData(myInvestmentsQuery(user.id)),
       queryClient.ensureQueryData(planSettingsQuery()),
+      queryClient.ensureQueryData(paymentMethodsQuery()),
     ]),
   component: MembershipPage,
   errorComponent: MemberError,
@@ -39,7 +40,6 @@ function MembershipPage() {
   const { data: payments } = useSuspenseQuery(myPaymentsQuery(user.id));
   const { data: inv } = useSuspenseQuery(myInvestmentsQuery(user.id));
   const { data: settings } = useSuspenseQuery(planSettingsQuery());
-  const [reference, setReference] = useState("");
   const [popup, setPopup] = useState(false);
 
   const activations = payments.filter((p) => p.kind === "activation");
@@ -59,20 +59,6 @@ function MembershipPage() {
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["member", user.id] });
 
-  const submit = useMutation({
-    mutationFn: async (ref: string) => {
-      const { data, error } = await supabase.rpc("submit_activation", { p_reference: ref });
-      if (error) throw new Error(error.message);
-      return data;
-    },
-    onSuccess: async (txn) => {
-      setReference("");
-      await refresh();
-      toast.success(`Payment ${txn} submitted for verification`);
-    },
-    onError: (e) => toast.error(e.message),
-  });
-
   const cancel = useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase.rpc("cancel_payment", { p_id: id });
@@ -86,11 +72,6 @@ function MembershipPage() {
   });
 
   if (!profile) return <MemberNotFound />;
-
-  const onSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    submit.mutate(reference);
-  };
 
   const split = [
     { label: "Membership amount", value: money(settings.activation_amount) },
@@ -136,7 +117,7 @@ function MembershipPage() {
           <div className="mt-6">{details}</div>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link to="/top-up" className={goldButton}>
-              Add a top-up
+              Add a deposit
             </Link>
             <Link to="/investments" className={navyButton}>
               View investments
@@ -171,6 +152,9 @@ function MembershipPage() {
                   {[
                     { label: "Request", value: pending.txn_ref },
                     { label: "Amount", value: money(pending.amount) },
+                    ...(pending.method && pending.paid_amount !== null
+                      ? [{ label: "You paid", value: `${paidMoney(pending.paid_amount, pending.paid_currency)} by ${methodLabel(pending.method)}` }]
+                      : []),
                     { label: "Your reference", value: pending.payment_reference },
                     { label: "Submitted", value: format(new Date(pending.created_at), "d MMM yyyy, h:mm a") },
                   ].map((d) => (
@@ -190,34 +174,16 @@ function MembershipPage() {
                 </button>
               </>
             ) : (
-              <form onSubmit={onSubmit} className="grid gap-5">
-                <h2 className="text-xl font-medium">Pay {money(settings.activation_amount)} and submit your reference</h2>
+              <div className="grid gap-5">
+                <h2 className="text-xl font-medium">Pay {money(settings.activation_amount)} and submit your payment</h2>
                 {lastRejected && (
                   <p role="alert" className="rounded-2xl bg-destructive/10 p-4 text-sm text-destructive">
                     Your last payment ({lastRejected.txn_ref}) was not verified{lastRejected.admin_note ? `: ${lastRejected.admin_note}` : "."} Please
-                    submit a new reference.
+                    submit a new payment.
                   </p>
                 )}
-                <PaymentInstructions text={settings.payment_instructions} />
-                <div>
-                  <label htmlFor="activation-ref" className={authLabel}>
-                    Payment reference
-                  </label>
-                  <input
-                    id="activation-ref"
-                    required
-                    minLength={4}
-                    maxLength={100}
-                    value={reference}
-                    onChange={(e) => setReference(e.target.value)}
-                    placeholder="Transaction ID or UTR from your payment"
-                    className={authField}
-                  />
-                </div>
-                <button type="submit" disabled={submit.isPending} className={goldButton}>
-                  {submit.isPending ? "Submitting…" : "Submit for verification"}
-                </button>
-              </form>
+                <DepositForm kind="activation" userId={user.id} />
+              </div>
             )}
           </section>
         </div>
