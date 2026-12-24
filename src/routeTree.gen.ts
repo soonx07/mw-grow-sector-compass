@@ -25,6 +25,7 @@ import { Route as AuthenticatedRewardsRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedTeamRouteImport } from './routes/_authenticated/team'
 import { Route as AuthenticatedTopUpRouteImport } from './routes/_authenticated/top-up'
 import { Route as AuthenticatedTransactionsRouteImport } from './routes/_authenticated/transactions'
+import { Route as AuthenticatedViewTreeRouteImport } from './routes/_authenticated/view-tree'
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as SectorsIndexRouteImport } from './routes/sectors.index'
 import { Route as SectorsSlugRouteImport } from './routes/sectors.$slug'
@@ -110,6 +111,11 @@ const AuthenticatedTransactionsRoute =
     path: '/transactions',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedViewTreeRoute = AuthenticatedViewTreeRouteImport.update({
+  id: '/view-tree',
+  path: '/view-tree',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedWelcomeRoute = AuthenticatedWelcomeRouteImport.update({
   id: '/welcome',
   path: '/welcome',
@@ -142,6 +148,7 @@ export interface FileRoutesByFullPath {
   '/team': typeof AuthenticatedTeamRoute
   '/top-up': typeof AuthenticatedTopUpRoute
   '/transactions': typeof AuthenticatedTransactionsRoute
+  '/view-tree': typeof AuthenticatedViewTreeRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/sectors/$slug': typeof SectorsSlugRoute
   '/sectors/': typeof SectorsIndexRoute
@@ -162,6 +169,7 @@ export interface FileRoutesByTo {
   '/team': typeof AuthenticatedTeamRoute
   '/top-up': typeof AuthenticatedTopUpRoute
   '/transactions': typeof AuthenticatedTransactionsRoute
+  '/view-tree': typeof AuthenticatedViewTreeRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/sectors/$slug': typeof SectorsSlugRoute
   '/sectors': typeof SectorsIndexRoute
@@ -184,6 +192,7 @@ export interface FileRoutesById {
   '/_authenticated/team': typeof AuthenticatedTeamRoute
   '/_authenticated/top-up': typeof AuthenticatedTopUpRoute
   '/_authenticated/transactions': typeof AuthenticatedTransactionsRoute
+  '/_authenticated/view-tree': typeof AuthenticatedViewTreeRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/sectors/$slug': typeof SectorsSlugRoute
   '/sectors/': typeof SectorsIndexRoute
@@ -206,6 +215,7 @@ export interface FileRouteTypes {
     | '/team'
     | '/top-up'
     | '/transactions'
+    | '/view-tree'
     | '/welcome'
     | '/sectors/$slug'
     | '/sectors/'
@@ -226,6 +236,7 @@ export interface FileRouteTypes {
     | '/team'
     | '/top-up'
     | '/transactions'
+    | '/view-tree'
     | '/welcome'
     | '/sectors/$slug'
     | '/sectors'
@@ -247,6 +258,7 @@ export interface FileRouteTypes {
     | '/_authenticated/team'
     | '/_authenticated/top-up'
     | '/_authenticated/transactions'
+    | '/_authenticated/view-tree'
     | '/_authenticated/welcome'
     | '/sectors/$slug'
     | '/sectors/'
@@ -377,6 +389,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTransactionsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/view-tree': {
+      id: '/_authenticated/view-tree'
+      path: '/view-tree'
+      fullPath: '/view-tree'
+      preLoaderRoute: typeof AuthenticatedViewTreeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/welcome': {
       id: '/_authenticated/welcome'
       path: '/welcome'
@@ -412,6 +431,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedTeamRoute: typeof AuthenticatedTeamRoute
   AuthenticatedTopUpRoute: typeof AuthenticatedTopUpRoute
   AuthenticatedTransactionsRoute: typeof AuthenticatedTransactionsRoute
+  AuthenticatedViewTreeRoute: typeof AuthenticatedViewTreeRoute
   AuthenticatedWelcomeRoute: typeof AuthenticatedWelcomeRoute
 }
 
@@ -426,6 +446,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedTeamRoute: AuthenticatedTeamRoute,
   AuthenticatedTopUpRoute: AuthenticatedTopUpRoute,
   AuthenticatedTransactionsRoute: AuthenticatedTransactionsRoute,
+  AuthenticatedViewTreeRoute: AuthenticatedViewTreeRoute,
   AuthenticatedWelcomeRoute: AuthenticatedWelcomeRoute,
 }
 

@@ -6,6 +6,7 @@ import {
   BadgeCheck,
   CirclePlus,
   FileText,
+  GitBranch,
   LayoutDashboard,
   LogOut,
   Network,
@@ -54,6 +55,7 @@ type MemberPath =
   | "/top-up"
   | "/brokerage"
   | "/team"
+  | "/view-tree"
   | "/rewards"
   | "/transactions"
   | "/profile"
@@ -67,6 +69,7 @@ const MENU: { to: MemberPath; label: string; icon: LucideIcon }[] = [
   { to: "/top-up", label: "Top-Up", icon: CirclePlus },
   { to: "/brokerage", label: "Brokerage Income", icon: Network },
   { to: "/team", label: "My Team & Referral", icon: Users },
+  { to: "/view-tree", label: "View Tree", icon: GitBranch },
   { to: "/rewards", label: "Leadership & Rewards", icon: Award },
   { to: "/transactions", label: "Transactions", icon: ArrowLeftRight },
   { to: "/profile", label: "Profile", icon: UserRound },

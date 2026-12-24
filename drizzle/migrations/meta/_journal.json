@@ -36,6 +36,13 @@
       "when": 1798100282224,
       "tag": "0004_remove_admin_invite_grant",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798103186166,
+      "tag": "0005_member_genealogy_tree",
+      "breakpoints": true
     }
   ]
 }

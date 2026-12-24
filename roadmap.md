@@ -6,6 +6,7 @@
 
 - [x] Phase 1a: registration (name, email, mobile, password, sponsor ID), login, welcome letter, member dashboard, referral link, direct team.
 - [x] Member panel with side menu: dashboard, membership, investments, top-up, brokerage preview, team, rewards progress, transactions, profile.
+- [x] View Tree: expandable genealogy, member business details, pan/zoom and self/downline-only search.
 - [x] $20 activation ($10 Short-Term + $10 Long-Term) and top-ups in multiples of $10: member pays outside the site and submits the reference, admin approves.
 - [x] Admin page: overview, approve/reject payments, payment instructions. Admin rights are granted by hand to the owner's account (admin@admin.com once registered).
 - [ ] Make admin@admin.com the admin — waits on the owner registering that account and confirming it in chat; then the owner writes the payment instructions on the Admin page.

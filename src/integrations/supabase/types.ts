@@ -388,6 +388,10 @@ export type Database = {
           volume: number
         }[]
       }
+      get_my_tree: {
+        Args: { p_offset?: number; p_parent?: string; p_search?: string }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
