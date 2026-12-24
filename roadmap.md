@@ -1,12 +1,13 @@
 # Current work
 
-- [ ] Update the live VPS — requires the owner to pull changes, run the new database script on their own database, and restart the site.
+- [ ] Update the live VPS — requires the owner to put their own database details in `.env.local` and `.dev.vars` (the tracked `.env` is the Lovable one and is overwritten on every update), run database update 2 on their own database, pull, build and restart.
 
-- [ ] Deposits by Bank / UPI / Crypto with scanner photos, UTR or hash and amount; $1 = ₹100 rate; withdrawal requests with a deduction charge; admin Settings menu.
-- [ ] Random Member IDs (like MW875623) for new members instead of a running series.
-- [ ] Make the member panel cards smaller on laptop and mobile.
-- [ ] Separate admin login at /admin opening the admin dashboard; admin access to all members, investments, business plan reports and full plan settings.
-- [ ] Admin account admin@admin.com — waits on the owner confirming they registered it, then admin rights are granted; the owner sets its password themselves.
+- [x] Deposits by Bank / UPI / Crypto with scanner photos, UTR or hash and amount; $1 = ₹100 rate; withdrawal requests with a deduction charge; admin Settings menu.
+- [x] Random Member IDs (like MW875623) for new members instead of a running series.
+- [x] Make the member panel cards smaller on laptop and mobile.
+- [x] Separate admin login at /admin opening the admin dashboard; admin access to all members, investments, business plan reports and full plan settings.
+- [x] admin@admin.com has admin rights in the Lovable database (owner confirmed). On the owner's own database it must be registered and granted again once the VPS points there.
+- [x] Top-ups go to Short-Term only; member Portfolio page listing every investment with amount, date and earnings; top-up amounts reported in member and admin panels.
 
 ## Business plan (membership platform)
 
@@ -15,7 +16,6 @@
 - [x] View Tree: expandable genealogy, member business details, pan/zoom and self/downline-only search.
 - [x] $20 activation ($10 Short-Term + $10 Long-Term) and top-ups in multiples of $10: member pays outside the site and submits the reference, admin approves.
 - [x] Admin page: overview, approve/reject payments, payment instructions. Admin rights are granted by hand to the owner's account (admin@admin.com once registered).
-- [ ] Make admin@admin.com the admin — waits on the owner registering that account and confirming it in chat; then the owner writes the payment instructions on the Admin page.
 - [ ] Phase 1b: forgot password, profile editing, remaining public pages (How It Works, plans, FAQ, terms, risk disclosure).
 - [ ] Phase 3: monthly ROI and brokerage statements with admin approval (previews exist; nothing is payable yet), financial ledger.
 - [ ] Phase 4: cashback; admin approval and history for leadership, travel and awards — waits on how rupee business-volume targets compare with dollar investments and on award values.

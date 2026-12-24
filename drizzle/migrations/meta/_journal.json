@@ -57,6 +57,13 @@
       "when": 1798108902546,
       "tag": "0007_admin_members_and_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798109351752,
+      "tag": "0008_topups_short_term_only",
+      "breakpoints": true
     }
   ]
 }

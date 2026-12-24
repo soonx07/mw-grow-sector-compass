@@ -30,8 +30,8 @@ function TopUpPage() {
     <>
       <PageHeader
         eyebrow="Deposit"
-        title="Add funds to your investment"
-        text={`Minimum ${money(settings.topup_min)}, in multiples of ${money(settings.topup_step)}. Bank and UPI payments are counted at $1 = ${rupees(settings.usd_inr_rate)}. Each deposit is recorded once your payment is verified.`}
+        title="Top up your investment"
+        text={`Minimum ${money(settings.topup_min)}, in multiples of ${money(settings.topup_step)}. Bank and UPI payments are counted at $1 = ${rupees(settings.usd_inr_rate)}. Every top-up goes to your Short-Term account once your payment is verified.`}
       />
 
       {status.activatedAt === null ? (

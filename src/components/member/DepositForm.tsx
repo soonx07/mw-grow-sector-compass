@@ -12,11 +12,6 @@ import { paymentMethodsQuery, planSettingsQuery } from "@/lib/plan.queries";
 
 export const PAY_TO_LABEL: Record<PayMethod, string> = { bank: "Account number", upi: "UPI ID", crypto: "Wallet address" };
 const REFERENCE_LABEL: Record<PayMethod, string> = { bank: "UTR number", upi: "UTR number", crypto: "Transaction hash" };
-const ACCOUNTS = [
-  { value: "short", label: "Short-Term Shareholding" },
-  { value: "long", label: "Long-Term Shareholding" },
-] as const;
-
 /** Bank / UPI / Crypto tabs: shows where to pay, then takes the amount paid and its UTR or hash. */
 export function DepositForm({ kind, userId, onDone }: { kind: "activation" | "topup"; userId: string; onDone?: (txn: string) => void | Promise<void> }) {
   const queryClient = useQueryClient();
@@ -25,7 +20,6 @@ export function DepositForm({ kind, userId, onDone }: { kind: "activation" | "to
   const [method, setMethod] = useState<PayMethod>("bank");
   const [amount, setAmount] = useState("");
   const [reference, setReference] = useState("");
-  const [account, setAccount] = useState<"short" | "long">("short");
   const [amountError, setAmountError] = useState<string>();
 
   const rate = settings.usd_inr_rate;
@@ -43,7 +37,6 @@ export function DepositForm({ kind, userId, onDone }: { kind: "activation" | "to
         p_method: method,
         p_paid_amount: input.paid,
         p_reference: reference.trim(),
-        ...(kind === "topup" ? { p_account: account } : {}),
       });
       if (error) throw new Error(error.message);
       return data;
@@ -156,22 +149,7 @@ export function DepositForm({ kind, userId, onDone }: { kind: "activation" | "to
         </p>
       )}
 
-      {kind === "topup" && (
-        <fieldset>
-          <legend className={authLabel}>Add to</legend>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {ACCOUNTS.map((a) => (
-              <label
-                key={a.value}
-                className="flex cursor-pointer items-center gap-3 rounded-lg border border-input p-3 text-sm font-medium has-checked:border-gold-deep has-checked:bg-gold/15"
-              >
-                <input type="radio" name="account" value={a.value} checked={account === a.value} onChange={() => setAccount(a.value)} className="size-4 accent-(--navy)" />
-                {a.label}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-      )}
+      {kind === "topup" && <p className="text-sm text-foreground/80">Every top-up is added to your Short-Term Shareholding account.</p>}
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div>

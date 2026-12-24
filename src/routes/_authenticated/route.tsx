@@ -2,6 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet, redirect } from "@tanstack/react-router";
 import {
   ArrowLeftRight,
+  ChartColumn,
+  Coins,
+  ContactRound,
   Award,
   BadgeCheck,
   CirclePlus,
@@ -42,9 +45,10 @@ import { myStatusQuery } from "@/lib/plan.queries";
 // Member area gate. Client-only: the session lives in the browser, which the server cannot read.
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
-  beforeLoad: async () => {
+  beforeLoad: async ({ location }) => {
     const { data } = await supabase.auth.getUser();
-    if (!data.user) throw redirect({ to: "/auth" });
+    // Signed-out visitors to the admin area get the admin login, everyone else the member login.
+    if (!data.user) throw redirect({ to: location.pathname.startsWith("/admin") ? "/admin/login" : "/auth" });
     return { user: data.user };
   },
   component: MemberLayout,
@@ -64,12 +68,15 @@ type MemberPath =
   | "/profile"
   | "/welcome"
   | "/admin"
-  | "/settings";
+  | "/admin/members"
+  | "/admin/investments"
+  | "/admin/reports"
+  | "/admin/settings";
 
 const MENU: { to: MemberPath; label: string; icon: LucideIcon }[] = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/membership", label: "Membership", icon: BadgeCheck },
-  { to: "/investments", label: "Investments", icon: TrendingUp },
+  { to: "/investments", label: "Portfolio", icon: TrendingUp },
   { to: "/top-up", label: "Deposit", icon: CirclePlus },
   { to: "/withdraw", label: "Withdraw", icon: HandCoins },
   { to: "/brokerage", label: "Brokerage Income", icon: Network },
@@ -81,6 +88,14 @@ const MENU: { to: MemberPath; label: string; icon: LucideIcon }[] = [
   { to: "/welcome", label: "Welcome Letter", icon: FileText },
 ];
 
+const ADMIN_MENU: { to: MemberPath; label: string; icon: LucideIcon }[] = [
+  { to: "/admin", label: "Admin Dashboard", icon: ShieldCheck },
+  { to: "/admin/members", label: "Members", icon: ContactRound },
+  { to: "/admin/investments", label: "All Investments", icon: Coins },
+  { to: "/admin/reports", label: "Reports", icon: ChartColumn },
+  { to: "/admin/settings", label: "Plan Settings", icon: Settings },
+];
+
 const itemClass =
   "h-10 text-[14px] text-sidebar-foreground/80 data-[status=active]:bg-sidebar-primary data-[status=active]:font-medium data-[status=active]:text-sidebar-primary-foreground";
 
@@ -89,9 +104,12 @@ function MemberMenu() {
   const { setOpenMobile } = useSidebar();
   const signOut = useSignOut();
   const { data: status } = useQuery(myStatusQuery(user.id));
-  const items = status?.isAdmin
-    ? [...MENU, { to: "/admin" as const, label: "Admin", icon: ShieldCheck }, { to: "/settings" as const, label: "Settings", icon: Settings }]
-    : MENU;
+  const groups = status?.isAdmin
+    ? [
+        { name: "Admin menu", title: "Admin", items: ADMIN_MENU },
+        { name: "Member menu", title: "My account", items: MENU },
+      ]
+    : [{ name: "Member menu", title: null, items: MENU }];
 
   return (
     <Sidebar className="print:hidden">
@@ -99,22 +117,25 @@ function MemberMenu() {
         <Logo />
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupContent>
-            <SidebarMenu aria-label="Member menu">
-              {items.map((item) => (
-                <SidebarMenuItem key={item.to}>
-                  <SidebarMenuButton asChild className={itemClass}>
-                    <Link to={item.to} onClick={() => setOpenMobile(false)}>
-                      <item.icon className="size-4" strokeWidth={1.75} />
-                      <span>{item.label}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {groups.map((group) => (
+          <SidebarGroup key={group.name}>
+            {group.title && <p className="px-3 pb-1 text-[10px] tracking-[0.1em] text-sidebar-foreground/55 uppercase">{group.title}</p>}
+            <SidebarGroupContent>
+              <SidebarMenu aria-label={group.name}>
+                {group.items.map((item) => (
+                  <SidebarMenuItem key={item.to}>
+                    <SidebarMenuButton asChild className={itemClass}>
+                      <Link to={item.to} activeOptions={{ exact: true }} onClick={() => setOpenMobile(false)}>
+                        <item.icon className="size-4" strokeWidth={1.75} />
+                        <span>{item.label}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
       </SidebarContent>
       <SidebarFooter className="p-3">
         <button

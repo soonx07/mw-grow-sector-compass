@@ -39,6 +39,15 @@ export function topupError(amount: number, min: number, step: number): string | 
 
 export const monthlyRoi = (principal: number, ratePct: number) => round2((principal * ratePct) / 100);
 
+/** Whole months between two dates (a month counts once its day of the month comes round again). */
+export function completedMonths(start: Date, now: Date) {
+  const months = (now.getFullYear() - start.getFullYear()) * 12 + (now.getMonth() - start.getMonth()) - (now.getDate() < start.getDate() ? 1 : 0);
+  return Math.max(0, months);
+}
+
+/** Estimated ROI an investment has earned so far: the monthly ROI for each completed month. */
+export const earnedToDate = (amount: number, ratePct: number, start: Date, now: Date) => round2(monthlyRoi(amount, ratePct) * completedMonths(start, now));
+
 export type BrokerageLevel = { level: number; percent: number };
 export type TeamLevel = { level: number; members: number; active: number; short_principal: number; volume: number };
 

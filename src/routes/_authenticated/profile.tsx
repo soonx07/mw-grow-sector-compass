@@ -1,9 +1,13 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { format } from "date-fns";
+import { useState, type FormEvent } from "react";
+import { toast } from "sonner";
 
+import { authField, authLabel, FieldError } from "@/components/member/AuthShell";
 import { MemberError, MemberNotFound } from "@/components/member/MemberError";
-import { navyButton, PageHeader, panel } from "@/components/member/ui";
+import { goldButton, navyButton, PageHeader, panel } from "@/components/member/ui";
+import { supabase } from "@/integrations/supabase/client";
 import { myProfileQuery, mySponsorQuery } from "@/lib/member.queries";
 import { myStatusQuery } from "@/lib/plan.queries";
 
@@ -53,6 +57,72 @@ function ProfilePage() {
           View welcome letter
         </Link>
       </section>
+      <PasswordForm />
     </>
+  );
+}
+
+function PasswordForm() {
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [error, setError] = useState<string>();
+
+  const change = useMutation({
+    mutationFn: async () => {
+      const { error: failed } = await supabase.auth.updateUser({ password: next, current_password: current });
+      if (failed) throw new Error(failed.message || "We couldn't change your password. Please try again.");
+    },
+    onSuccess: () => {
+      setCurrent("");
+      setNext("");
+      setConfirm("");
+      toast.success("Password changed");
+    },
+    onError: (e) => setError(e.message),
+  });
+
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    const problem =
+      current === ""
+        ? "Enter your current password"
+        : next.length < 8
+          ? "The new password needs at least 8 characters"
+          : next !== confirm
+            ? "The two new passwords do not match"
+            : null;
+    if (problem) {
+      setError(problem);
+      return;
+    }
+    setError(undefined);
+    change.mutate();
+  };
+
+  const fields = [
+    { id: "pw-current", label: "Current password", value: current, set: setCurrent, auto: "current-password" },
+    { id: "pw-new", label: "New password", value: next, set: setNext, auto: "new-password" },
+    { id: "pw-confirm", label: "Confirm new password", value: confirm, set: setConfirm, auto: "new-password" },
+  ];
+
+  return (
+    <form onSubmit={onSubmit} noValidate className={`${panel} mt-4 max-w-2xl`}>
+      <h2 className="text-xl font-medium">Change password</h2>
+      <div className="mt-5 grid gap-4">
+        {fields.map((f) => (
+          <div key={f.id}>
+            <label htmlFor={f.id} className={authLabel}>
+              {f.label}
+            </label>
+            <input id={f.id} type="password" autoComplete={f.auto} maxLength={72} value={f.value} onChange={(e) => f.set(e.target.value)} className={authField} />
+          </div>
+        ))}
+      </div>
+      <FieldError id="pw-error" message={error} />
+      <button type="submit" disabled={change.isPending} className={`${goldButton} mt-5`}>
+        {change.isPending ? "Saving…" : "Change password"}
+      </button>
+    </form>
   );
 }
