@@ -71,9 +71,9 @@ function LoginPage() {
   return (
     <AuthShell
       eyebrow="Member login"
-      title="Welcome Back to MW Grow"
-      text="Log in to open your dashboard, share your referral link and follow your team."
-      points={["Your Member ID and sponsor details", "Your referral link, ready to share", "Everyone you have introduced, in one list"]}
+      title="Welcome to \nMW Grow"
+      text=""
+      points={[]}
     >
       <h2 className="text-2xl font-medium">Log in</h2>
       <p className="mt-2 text-sm text-muted-foreground">

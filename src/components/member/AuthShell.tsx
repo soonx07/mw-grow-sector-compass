@@ -30,7 +30,7 @@ export function AuthShell({
         <div className="site-container grid gap-10 pt-36 pb-12 md:pt-44 md:pb-20 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
           <div className="lg:pt-6">
             <Eyebrow tone="dark">{eyebrow}</Eyebrow>
-            <h1 className="mt-6 max-w-[14ch] text-[2.5rem] leading-[1.05] font-medium md:text-[3.25rem]">{title}</h1>
+            <h1 className="mt-6 max-w-[14ch] whitespace-pre-line text-[2.5rem] leading-[1.05] font-medium md:text-[3.25rem]">{title}</h1>
             <p className="mt-6 max-w-md text-base leading-relaxed text-cream/85">{text}</p>
             <ul className="mt-8 grid gap-3">
               {points.map((p) => (
