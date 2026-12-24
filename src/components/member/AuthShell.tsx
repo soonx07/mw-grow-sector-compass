@@ -27,12 +27,12 @@ export function AuthShell({
     <section className="p-2.5">
       <div className="relative isolate overflow-hidden rounded-[22px] bg-primary text-primary-foreground">
         <span aria-hidden="true" className="bg-brand-gradient absolute -top-40 -right-40 -z-10 size-[520px] rounded-full opacity-30 blur-3xl" />
-        <div className="site-container grid gap-10 pt-36 pb-12 md:pt-44 md:pb-20 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
+        <div className="site-container grid gap-6 pt-26 pb-8 md:pt-32 md:pb-12 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
           <div className="lg:pt-6">
             <Eyebrow tone="dark">{eyebrow}</Eyebrow>
-            <h1 className="mt-6 max-w-[14ch] whitespace-pre-line text-[2.5rem] leading-[1.05] font-medium md:text-[3.25rem]">{title}</h1>
-            <p className="mt-6 max-w-md text-base leading-relaxed text-cream/85">{text}</p>
-            <ul className="mt-8 grid gap-3">
+            <h1 className="mt-4 max-w-[14ch] whitespace-pre-line text-[2.5rem] leading-[1.05] font-medium md:text-[3.25rem]">{title}</h1>
+            {text && <p className="mt-6 max-w-md text-base leading-relaxed text-cream/85">{text}</p>}
+            {points.length > 0 && <ul className="mt-8 grid gap-3">
               {points.map((p) => (
                 <li key={p} className="flex items-start gap-3 text-[15px] text-cream/90">
                   <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground">
@@ -41,7 +41,7 @@ export function AuthShell({
                   {p}
                 </li>
               ))}
-            </ul>
+            </ul>}
           </div>
           <div className="rounded-[22px] bg-background p-6 text-foreground shadow-soft md:p-9">{children}</div>
         </div>

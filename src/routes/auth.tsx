@@ -71,7 +71,7 @@ function LoginPage() {
   return (
     <AuthShell
       eyebrow="Member login"
-      title="Welcome to \nMW Grow"
+      title={"Welcome to \nMW Grow"}
       text=""
       points={[]}
     >

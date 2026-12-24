@@ -114,8 +114,8 @@ function RegisterPage() {
     <AuthShell
       eyebrow="Membership"
       title="Join MW Grow Today"
-      text="Register with the Sponsor ID of the member who invited you. Your own Member ID is created the moment you join."
-      points={["Your personal Member ID and referral link", "A welcome letter confirming your membership", "A dashboard to follow your team as it grows"]}
+      text=""
+      points={[]}
     >
       {site && !site.registrationOpen ? (
         <div className="py-10 text-center">
