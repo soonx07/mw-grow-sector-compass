@@ -57,12 +57,12 @@ function ProfilePage() {
           View welcome letter
         </Link>
       </section>
-      <PasswordForm />
+      <PasswordForm email={user.email ?? ""} />
     </>
   );
 }
 
-function PasswordForm() {
+function PasswordForm({ email }: { email: string }) {
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -70,6 +70,9 @@ function PasswordForm() {
 
   const change = useMutation({
     mutationFn: async () => {
+      // The current password is checked here by signing in with it; the account server may not check it itself.
+      const check = await supabase.auth.signInWithPassword({ email, password: current });
+      if (check.error) throw new Error("Your current password is wrong");
       const { error: failed } = await supabase.auth.updateUser({ password: next, current_password: current });
       if (failed) throw new Error(failed.message || "We couldn't change your password. Please try again.");
     },
