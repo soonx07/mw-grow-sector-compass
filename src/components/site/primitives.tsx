@@ -33,7 +33,7 @@ export function ArrowBadge({ className }: { className?: string }) {
 
 type PillProps = {
   children: ReactNode;
-  to: "/" | "/about" | "/contact" | "/sectors" | "/sectors/$slug";
+  to: "/" | "/about" | "/contact" | "/sectors" | "/sectors/$slug" | "/auth" | "/register" | "/dashboard";
   /** Required when `to` is "/sectors/$slug". */
   slug?: string;
   hash?: string;

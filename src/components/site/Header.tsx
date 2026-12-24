@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { useAuth } from "@/hooks/use-auth";
 import { sectors } from "@/lib/sectors";
 import { cn } from "@/lib/utils";
 
@@ -20,6 +21,7 @@ const navLink =
 
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
+  const { user } = useAuth();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 60);
@@ -68,9 +70,20 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-3">
-          <PillLink to="/contact" className="hidden sm:inline-flex">
-            Contact Us
-          </PillLink>
+          {user ? (
+            <PillLink to="/dashboard" className="hidden sm:inline-flex">
+              Dashboard
+            </PillLink>
+          ) : (
+            <>
+              <Link to="/auth" className={cn(navLink, "hidden px-3 sm:inline-flex")}>
+                Login
+              </Link>
+              <PillLink to="/register" className="hidden sm:inline-flex">
+                Join Now
+              </PillLink>
+            </>
+          )}
           <Sheet>
             <SheetTrigger
               aria-label="Open menu"
@@ -108,6 +121,26 @@ export function Header() {
                     Contact
                   </Link>
                 </SheetClose>
+                {user ? (
+                  <SheetClose asChild>
+                    <Link to="/dashboard" className="py-2 text-accent">
+                      Dashboard
+                    </Link>
+                  </SheetClose>
+                ) : (
+                  <>
+                    <SheetClose asChild>
+                      <Link to="/auth" className="py-2">
+                        Login
+                      </Link>
+                    </SheetClose>
+                    <SheetClose asChild>
+                      <Link to="/register" className="py-2 text-accent">
+                        Join Now
+                      </Link>
+                    </SheetClose>
+                  </>
+                )}
               </nav>
             </SheetContent>
           </Sheet>

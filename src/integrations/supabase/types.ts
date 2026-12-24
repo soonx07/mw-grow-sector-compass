@@ -67,12 +67,67 @@ export type Database = {
         }
         Relationships: []
       }
+      profiles: {
+        Row: {
+          created_at: string
+          full_name: string
+          id: string
+          member_id: string
+          mobile: string
+          sponsor_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          full_name: string
+          id: string
+          member_id?: string
+          mobile: string
+          sponsor_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          full_name?: string
+          id?: string
+          member_id?: string
+          mobile?: string
+          sponsor_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profiles_sponsor_id_fkey"
+            columns: ["sponsor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      company_sponsor_code: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      get_my_sponsor: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          full_name: string
+          member_id: string
+        }[]
+      }
+      get_my_team: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          full_name: string
+          joined_at: string
+          member_id: string
+        }[]
+      }
+      get_my_team_count: { Args: Record<PropertyKey, never>; Returns: number }
     }
     Enums: {
       [_ in never]: never

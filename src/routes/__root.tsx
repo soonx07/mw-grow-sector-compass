@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -15,6 +16,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { Toaster } from "@/components/ui/sonner";
+import { AuthProvider } from "@/hooks/use-auth";
 
 function NotFoundComponent() {
   return (
@@ -135,18 +137,26 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+// The member area has its own header, so the marketing header and footer step aside there.
+const MEMBER_PATHS = ["/dashboard", "/welcome"];
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const inMemberArea = useRouterState({
+    select: (s) => MEMBER_PATHS.some((p) => s.location.pathname === p || s.location.pathname.startsWith(`${p}/`)),
+  });
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Header />
-      <main>
-        <Outlet />
-      </main>
-      <Footer />
-      <Toaster position="top-center" />
+      <AuthProvider>
+        {!inMemberArea && <Header />}
+        <main>
+          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+          <Outlet />
+        </main>
+        {!inMemberArea && <Footer />}
+        <Toaster position="top-center" />
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
