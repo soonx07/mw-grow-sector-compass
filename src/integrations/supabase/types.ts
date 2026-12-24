@@ -14,6 +14,31 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_action_log: {
+        Row: {
+          action: string
+          admin_id: string | null
+          created_at: string
+          details: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          admin_id?: string | null
+          created_at?: string
+          details: string
+          id?: string
+        }
+        Update: {
+          action?: string
+          admin_id?: string | null
+          created_at?: string
+          details?: string
+          id?: string
+        }
+        Relationships: []
+      }
       admin_action_pin: {
         Row: {
           id: boolean
@@ -99,6 +124,279 @@ export type Database = {
         }
         Relationships: []
       }
+      income_claims: {
+        Row: {
+          admin_note: string | null
+          claim_ref: string
+          claimed_at: string | null
+          closing_id: string
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          deduction_amount: number | null
+          deduction_pct: number | null
+          description: string
+          id: string
+          income_type: string
+          lines_count: number
+          net_amount: number | null
+          status: string
+          total_amount: number
+          user_id: string
+          wallet_txn_ref: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          admin_note?: string | null
+          claim_ref?: string
+          claimed_at?: string | null
+          closing_id: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          deduction_amount?: number | null
+          deduction_pct?: number | null
+          description: string
+          id?: string
+          income_type: string
+          lines_count: number
+          net_amount?: number | null
+          status?: string
+          total_amount: number
+          user_id: string
+          wallet_txn_ref?: string | null
+        }
+        Update: {
+          admin_note?: string | null
+          claim_ref?: string
+          claimed_at?: string | null
+          closing_id?: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          deduction_amount?: number | null
+          deduction_pct?: number | null
+          description?: string
+          id?: string
+          income_type?: string
+          lines_count?: number
+          net_amount?: number | null
+          status?: string
+          total_amount?: number
+          user_id?: string
+          wallet_txn_ref?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "income_claims_closing_id_fkey"
+            columns: ["closing_id"]
+            isOneToOne: false
+            referencedRelation: "income_closings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "income_claims_income_type_fkey"
+            columns: ["income_type"]
+            isOneToOne: false
+            referencedRelation: "income_types"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "income_claims_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      income_closings: {
+        Row: {
+          closing_ref: string
+          frequency: string
+          id: string
+          income_type: string
+          period_key: string
+          period_label: string
+          run_at: string
+          run_by: string | null
+          total_income: number
+          total_users: number
+        }
+        ComputedFields: never
+        Insert: {
+          closing_ref?: string
+          frequency: string
+          id?: string
+          income_type: string
+          period_key: string
+          period_label: string
+          run_at?: string
+          run_by?: string | null
+          total_income?: number
+          total_users?: number
+        }
+        Update: {
+          closing_ref?: string
+          frequency?: string
+          id?: string
+          income_type?: string
+          period_key?: string
+          period_label?: string
+          run_at?: string
+          run_by?: string | null
+          total_income?: number
+          total_users?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "income_closings_income_type_fkey"
+            columns: ["income_type"]
+            isOneToOne: false
+            referencedRelation: "income_types"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      income_lines: {
+        Row: {
+          amount: number
+          brokerage_closing_id: string | null
+          claim_id: string | null
+          closing_id: string
+          created_at: string
+          description: string
+          id: string
+          income_type: string
+          investment_id: string | null
+          level: number | null
+          month_no: number | null
+          source_line_id: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          brokerage_closing_id?: string | null
+          claim_id?: string | null
+          closing_id: string
+          created_at?: string
+          description: string
+          id?: string
+          income_type: string
+          investment_id?: string | null
+          level?: number | null
+          month_no?: number | null
+          source_line_id?: string | null
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          brokerage_closing_id?: string | null
+          claim_id?: string | null
+          closing_id?: string
+          created_at?: string
+          description?: string
+          id?: string
+          income_type?: string
+          investment_id?: string | null
+          level?: number | null
+          month_no?: number | null
+          source_line_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "income_lines_brokerage_closing_id_fkey"
+            columns: ["brokerage_closing_id"]
+            isOneToOne: false
+            referencedRelation: "income_closings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "income_lines_claim_id_fkey"
+            columns: ["claim_id"]
+            isOneToOne: false
+            referencedRelation: "income_claims"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "income_lines_closing_id_fkey"
+            columns: ["closing_id"]
+            isOneToOne: false
+            referencedRelation: "income_closings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "income_lines_income_type_fkey"
+            columns: ["income_type"]
+            isOneToOne: false
+            referencedRelation: "income_types"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "income_lines_investment_id_fkey"
+            columns: ["investment_id"]
+            isOneToOne: false
+            referencedRelation: "investments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "income_lines_source_line_id_fkey"
+            columns: ["source_line_id"]
+            isOneToOne: false
+            referencedRelation: "income_lines"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "income_lines_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      income_types: {
+        Row: {
+          auto_run: boolean
+          closing_day: number
+          closing_time: string
+          code: string
+          deduction_pct: number
+          frequency: string
+          name: string
+          one_time_at: string | null
+          sort_order: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          auto_run?: boolean
+          closing_day?: number
+          closing_time?: string
+          code: string
+          deduction_pct?: number
+          frequency?: string
+          name: string
+          one_time_at?: string | null
+          sort_order: number
+          updated_at?: string
+        }
+        Update: {
+          auto_run?: boolean
+          closing_day?: number
+          closing_time?: string
+          code?: string
+          deduction_pct?: number
+          frequency?: string
+          name?: string
+          one_time_at?: string | null
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       investments: {
         Row: {
           account: string
@@ -172,6 +470,45 @@ export type Database = {
           id?: string
         }
         Relationships: []
+      }
+      notifications: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          link: string | null
+          read_at: string | null
+          title: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          link?: string | null
+          read_at?: string | null
+          title: string
+          user_id?: string | null
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          link?: string | null
+          read_at?: string | null
+          title?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       payment_methods: {
         Row: {
@@ -633,6 +970,7 @@ export type Database = {
         Returns: undefined
       }
       admin_guard: { Args: { p_pin: string }; Returns: string }
+      admin_income_closings: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_list_members: {
         Args: { p_offset?: number; p_search?: string }
         Returns: Json
@@ -655,7 +993,38 @@ export type Database = {
           verified_deposits: number
         }[]
       }
+      admin_reject_income: {
+        Args: { p_claim_id: string; p_note: string; p_pin: string }
+        Returns: undefined
+      }
+      admin_release_income: {
+        Args: {
+          p_claim_id: string
+          p_deduct: boolean
+          p_note: string
+          p_pct: number
+          p_pin: string
+        }
+        Returns: string
+      }
       admin_report: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_run_income_closing: {
+        Args: { p_pin: string; p_type: string }
+        Returns: string
+      }
+      admin_save_income_type: {
+        Args: {
+          p_auto: boolean
+          p_code: string
+          p_day: number
+          p_deduction: number
+          p_frequency: string
+          p_one_time_at: string
+          p_pin: string
+          p_time: string
+        }
+        Returns: undefined
+      }
       admin_set_action_pin: {
         Args: { p_current: string; p_new: string }
         Returns: undefined
@@ -679,10 +1048,12 @@ export type Database = {
       }
       cancel_payment: { Args: { p_id: string }; Returns: undefined }
       cancel_withdrawal: { Args: { p_id: string }; Returns: undefined }
+      claim_income: { Args: { p_claim_id: string }; Returns: undefined }
       company_sponsor_code: {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      fmt_usd: { Args: { p: number }; Returns: string }
       generate_member_id: { Args: Record<PropertyKey, never>; Returns: string }
       get_my_sponsor: {
         Args: Record<PropertyKey, never>
@@ -725,9 +1096,25 @@ export type Database = {
         }
         Returns: boolean
       }
+      income_ledger: {
+        Args: { p_filters?: Json; p_limit?: number; p_offset?: number }
+        Returns: Json
+      }
+      income_run_closing: {
+        Args: { p_by: string; p_type: string }
+        Returns: string
+      }
+      mark_notifications_read: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       request_withdrawal: {
         Args: { p_amount: number; p_details: string; p_method: string }
         Returns: string
+      }
+      run_due_income_closings: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       submit_deposit: {
         Args: {
