@@ -615,6 +615,8 @@ export type Database = {
           id: boolean
           payment_instructions: string
           payouts_live: boolean
+          roi_cycle_days: number
+          roi_first_payout_days: number
           short_roi_monthly_pct: number
           topup_min: number
           topup_step: number
@@ -630,6 +632,8 @@ export type Database = {
           id?: boolean
           payment_instructions?: string
           payouts_live?: boolean
+          roi_cycle_days?: number
+          roi_first_payout_days?: number
           short_roi_monthly_pct?: number
           topup_min?: number
           topup_step?: number
@@ -644,6 +648,8 @@ export type Database = {
           id?: boolean
           payment_instructions?: string
           payouts_live?: boolean
+          roi_cycle_days?: number
+          roi_first_payout_days?: number
           short_roi_monthly_pct?: number
           topup_min?: number
           topup_step?: number
@@ -1111,6 +1117,15 @@ export type Database = {
       request_withdrawal: {
         Args: { p_amount: number; p_details: string; p_method: string }
         Returns: string
+      }
+      roi_payouts_due: {
+        Args: {
+          p_cycle: number
+          p_first: number
+          p_start: string
+          p_today: string
+        }
+        Returns: number
       }
       run_due_income_closings: {
         Args: Record<PropertyKey, never>

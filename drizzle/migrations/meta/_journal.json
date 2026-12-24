@@ -92,6 +92,13 @@
       "when": 1798113869958,
       "tag": "0012_income_closing_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798114421719,
+      "tag": "0013_roi_payout_cycles",
+      "breakpoints": true
     }
   ]
 }

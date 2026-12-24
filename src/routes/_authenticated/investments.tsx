@@ -29,7 +29,7 @@ function PortfolioPage() {
   const rows = inv.rows.map((r) => ({
     ...r,
     monthly: r.account === "short" ? monthlyRoi(r.amount, rate) : null,
-    earned: r.account === "short" ? earnedToDate(r.amount, rate, new Date(`${r.accrual_start}T00:00:00`), now) : null,
+    earned: r.account === "short" ? earnedToDate(r.amount, rate, new Date(`${r.accrual_start}T00:00:00`), now, r.source === "activation" ? settings.roi_first_payout_days : settings.roi_cycle_days, settings.roi_cycle_days) : null,
   }));
   const total = Math.round((inv.short + inv.long) * 100) / 100;
   const earned = Math.round(rows.reduce((s, r) => s + (r.earned ?? 0), 0) * 100) / 100;
@@ -120,7 +120,8 @@ function PortfolioPage() {
 
       <div className="mt-4">
         <PreviewNote>
-          Earnings are an estimate: the {rate}% monthly rate on each Short-Term investment for every completed month since its date. They are
+          Earnings are an estimate: {rate}% on each Short-Term investment for every payout that has fallen due. The first payout comes {settings.roi_first_payout_days} days after
+          activation, then one every {settings.roi_cycle_days} days; a top-up pays every {settings.roi_cycle_days} days from its own date. They are
           not guaranteed, and only amounts the company adds to your wallet can be withdrawn.
         </PreviewNote>
       </div>

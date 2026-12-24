@@ -167,7 +167,7 @@ function IncomeClosingPage() {
       </div>
       <div className="mt-4">
         <PreviewNote>
-          Automatic closings are checked once an hour, so a closing runs within the hour after the time you set. Short-Term ROI pays each completed month of an investment once; Brokerage Commission is worked out on that ROI, so run it after the ROI closing.
+          Automatic closings are checked once an hour, so a closing runs within the hour after the time you set. Short-Term ROI counts days from each investment: the first payout falls due 45 days after activation, then every 30 days, and a top-up every 30 days from its own date. A closing pays every payout that has fallen due, once; Brokerage Commission is worked out on that ROI, so run it after the ROI closing.
         </PreviewNote>
       </div>
 

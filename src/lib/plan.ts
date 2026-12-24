@@ -45,8 +45,19 @@ export function completedMonths(start: Date, now: Date) {
   return Math.max(0, months);
 }
 
-/** Estimated ROI an investment has earned so far: the monthly ROI for each completed month. */
-export const earnedToDate = (amount: number, ratePct: number, start: Date, now: Date) => round2(monthlyRoi(amount, ratePct) * completedMonths(start, now));
+/** Whole days from one calendar date to another. */
+const daysBetween = (start: Date, now: Date) =>
+  Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(start.getFullYear(), start.getMonth(), start.getDate())) / 86_400_000);
+
+/** Payouts that have fallen due: the first after firstDays, then one every cycleDays. */
+export function payoutsDue(start: Date, now: Date, firstDays: number, cycleDays: number) {
+  const days = daysBetween(start, now);
+  return days < firstDays ? 0 : Math.floor((days - firstDays) / cycleDays) + 1;
+}
+
+/** Estimated ROI an investment has earned so far: one payout of ROI for each payout that has fallen due. */
+export const earnedToDate = (amount: number, ratePct: number, start: Date, now: Date, firstDays: number, cycleDays: number) =>
+  round2(monthlyRoi(amount, ratePct) * payoutsDue(start, now, firstDays, cycleDays));
 
 export type BrokerageLevel = { level: number; percent: number };
 export type TeamLevel = { level: number; members: number; active: number; short_principal: number; volume: number };

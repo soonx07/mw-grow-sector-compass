@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { brokeragePreview, depositUsd, earnedToDate, milestoneProgress, monthlyRoi, topupError, usdToPaid, withdrawalBreakdown } from "@/lib/plan";
+import { brokeragePreview, depositUsd, earnedToDate, milestoneProgress, monthlyRoi, payoutsDue, topupError, usdToPaid, withdrawalBreakdown } from "@/lib/plan";
 
 const LEVELS = [10, 5, 4, 3, 2, 1, 1, 1, 1, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5].map((percent, i) => ({ level: i + 1, percent }));
 
@@ -24,11 +24,21 @@ describe("business plan rules", () => {
   it("rejects top-ups under $10 or not in multiples of $10", () => {
     for (const amount of [0, 5, 15, 25.5, 1005, Number.NaN]) expect(topupError(amount, 10, 10)).not.toBeNull();
   });
-  it("counts earnings per completed month: $1,000 at 3% earns $60 after two months and nothing before the first", () => {
-    const start = new Date(2026, 0, 15);
-    expect(earnedToDate(1000, 3, start, new Date(2026, 2, 15))).toBe(60);
-    expect(earnedToDate(1000, 3, start, new Date(2026, 2, 14))).toBe(30);
-    expect(earnedToDate(1000, 3, start, new Date(2026, 1, 10))).toBe(0);
+  it("pays the activation investment first after 45 days, then every 30 days", () => {
+    const start = new Date(2026, 0, 1);
+    const day = (n: number) => new Date(2026, 0, 1 + n);
+    expect(payoutsDue(start, day(44), 45, 30)).toBe(0);
+    expect(payoutsDue(start, day(45), 45, 30)).toBe(1);
+    expect(payoutsDue(start, day(74), 45, 30)).toBe(1);
+    expect(payoutsDue(start, day(75), 45, 30)).toBe(2);
+    expect(payoutsDue(start, day(105), 45, 30)).toBe(3);
+    expect(earnedToDate(1000, 3, start, day(75), 45, 30)).toBe(60);
+  });
+  it("pays a top-up every 30 days from its own date", () => {
+    const start = new Date(2026, 0, 1);
+    expect(payoutsDue(start, new Date(2026, 0, 30), 30, 30)).toBe(0);
+    expect(payoutsDue(start, new Date(2026, 0, 31), 30, 30)).toBe(1);
+    expect(payoutsDue(start, new Date(2026, 2, 2), 30, 30)).toBe(2);
   });
   it("works out 3% monthly ROI: $1,000 gives $30", () => {
     expect(monthlyRoi(1000, 3)).toBe(30);
