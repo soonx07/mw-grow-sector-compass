@@ -1,17 +1,27 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Check } from "lucide-react";
 
 import { MemberError, MemberNotFound } from "@/components/member/MemberError";
 import { PageHeader, panel, PreviewNote } from "@/components/member/ui";
 import { Progress } from "@/components/ui/progress";
-import { milestoneProgress, money, rupees, teamTotals } from "@/lib/plan";
-import { milestonesQuery, myTeamLevelsQuery } from "@/lib/plan.queries";
+import { CASHBACK_MONTHS, CASHBACK_SLABS_INR, cashbackMonthly, cashbackPreview, milestoneProgress, money, rupees, teamTotals } from "@/lib/plan";
+import { milestonesQuery, myInvestmentsQuery, myStatusQuery, myTeamLevelsQuery, planSettingsQuery } from "@/lib/plan.queries";
 
 export const Route = createFileRoute("/_authenticated/rewards")({
   head: () => ({ meta: [{ title: "Leadership & Rewards — MW Grow" }, { name: "robots", content: "noindex" }] }),
+  // Only members the admin has switched on as Leader see this page.
+  beforeLoad: async ({ context: { queryClient, user } }) => {
+    const status = await queryClient.ensureQueryData(myStatusQuery(user.id));
+    if (!status.isLeader) throw redirect({ to: "/dashboard" });
+  },
   loader: ({ context: { queryClient, user } }) =>
-    Promise.all([queryClient.ensureQueryData(myTeamLevelsQuery(user.id)), queryClient.ensureQueryData(milestonesQuery())]),
+    Promise.all([
+      queryClient.ensureQueryData(myTeamLevelsQuery(user.id)),
+      queryClient.ensureQueryData(milestonesQuery()),
+      queryClient.ensureQueryData(myInvestmentsQuery(user.id)),
+      queryClient.ensureQueryData(planSettingsQuery()),
+    ]),
   component: RewardsPage,
   errorComponent: MemberError,
   notFoundComponent: MemberNotFound,
@@ -27,7 +37,11 @@ function RewardsPage() {
   const { user } = Route.useRouteContext();
   const { data: team } = useSuspenseQuery(myTeamLevelsQuery(user.id));
   const { data: milestones } = useSuspenseQuery(milestonesQuery());
+  const { data: status } = useSuspenseQuery(myStatusQuery(user.id));
+  const { data: inv } = useSuspenseQuery(myInvestmentsQuery(user.id));
+  const { data: settings } = useSuspenseQuery(planSettingsQuery());
   const totals = teamTotals(team);
+  const cashback = cashbackPreview(inv.short + inv.long, settings.usd_inr_rate, status.activatedAt ? new Date(status.activatedAt) : null, new Date());
 
   return (
     <>
@@ -43,6 +57,30 @@ function RewardsPage() {
           is confirmed only after the company checks both and approves it.
         </PreviewNote>
       </div>
+
+      <section className={`${panel} mt-4`}>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 className="text-xl font-medium">60-month cashback</h2>
+          <p className="text-sm text-muted-foreground">
+            {cashback.slab === null
+              ? `Starts at ${rupees(cashback.next ?? 0)} invested; you have ${rupees(cashback.investedInr)}`
+              : `Month ${cashback.monthsDone} of ${CASHBACK_MONTHS} · ${rupees(cashback.monthly)} a month`}
+          </p>
+        </div>
+        <Progress value={(cashback.monthsDone / CASHBACK_MONTHS) * 100} aria-label="Cashback months completed" className="mt-4 h-2" />
+        <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+          {CASHBACK_SLABS_INR.map((slab) => (
+            <li key={slab} className={`rounded-2xl border p-4 ${cashback.slab === slab ? "border-gold-deep bg-gold/15" : "border-border bg-card"}`}>
+              <p className="text-[11px] tracking-[0.06em] text-muted-foreground uppercase">{rupees(slab)} invested</p>
+              <p className="mt-2 text-base font-medium">{rupees(cashbackMonthly(slab))} / month</p>
+              {cashback.slab === slab && <p className="mt-1 text-xs font-medium text-navy">Your slab</p>}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-xs text-muted-foreground">
+          Your investment is counted in rupees at $1 = {rupees(settings.usd_inr_rate)}. Cashback is an estimate until the company approves and pays it.
+        </p>
+      </section>
 
       {SECTIONS.map((s) => {
         const ladder = milestones.filter((m) => m.kind === s.kind);

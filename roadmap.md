@@ -9,6 +9,11 @@
 - [x] admin@admin.com has admin rights in the Lovable database (owner confirmed). On the owner's own database it must be registered and granted again once the VPS points there.
 - [x] Top-ups go to Short-Term only; member Portfolio page listing every investment with amount, date and earnings; top-up amounts reported in member and admin panels.
 
+- [x] Admin Members controls (each asks the action password): edit, block, add/remove funds, direct $20 activation, Leader switch, direct login in a new tab, password reset.
+- [x] Leader modules (60-month cashback, leadership, tour & travel, awards) shown only to members switched on as Leader.
+- [x] Admin site settings: Member ID prefix, registration on/off, block website, popup (homepage / dashboard, image up to 5 MB, note up to 100 words), one mobile one ID, one email one ID, colour theme, logo, meta description, admin email and password, news marquee on the dashboard; settings page arranged in sections.
+- [ ] Owner's own database needs database update 3 (member controls and site settings).
+
 ## Business plan (membership platform)
 
 - [x] Phase 1a: registration (name, email, mobile, password, sponsor ID), login, welcome letter, member dashboard, referral link, direct team.

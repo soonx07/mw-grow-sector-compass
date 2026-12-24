@@ -1,11 +1,12 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Award, BadgeCheck, CirclePlus, IdCard, Landmark, Network, Percent, Plane, TrendingUp, UserCheck, Users, Wallet } from "lucide-react";
+import { Award, BadgeCheck, Gift, HandCoins, CirclePlus, IdCard, Landmark, Network, Percent, Plane, TrendingUp, UserCheck, Users, Wallet } from "lucide-react";
 
 import { MemberError, MemberNotFound } from "@/components/member/MemberError";
+import { NewsTicker } from "@/components/site/SiteExtras";
 import { goldButton, PageHeader, PreviewNote, StatCard } from "@/components/member/ui";
 import { myProfileQuery, mySponsorQuery } from "@/lib/member.queries";
-import { brokeragePreview, milestoneProgress, money, monthlyRoi, teamTotals } from "@/lib/plan";
+import { CASHBACK_MONTHS, brokeragePreview, cashbackPreview, milestoneProgress, money, monthlyRoi, rupees, teamTotals } from "@/lib/plan";
 import { brokerageLevelsQuery, milestonesQuery, myInvestmentsQuery, myStatusQuery, myTeamLevelsQuery, planSettingsQuery } from "@/lib/plan.queries";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -42,7 +43,21 @@ function DashboardPage() {
   const brokerage = brokeragePreview(levels, team, settings.short_roi_monthly_pct);
   const rank = milestoneProgress(totals.active, milestones.filter((m) => m.kind === "leadership"));
   const travel = milestoneProgress(totals.active, milestones.filter((m) => m.kind === "travel"));
+  const award = milestoneProgress(totals.active, milestones.filter((m) => m.kind === "award"));
+  const cashback = cashbackPreview(inv.short + inv.long, settings.usd_inr_rate, status.activatedAt ? new Date(status.activatedAt) : null, new Date());
   const active = status.activatedAt !== null;
+  // The four leader modules appear only for members the admin has switched on as Leader.
+  const leaderCards = [
+    {
+      label: "60-month cashback (preview)",
+      value: cashback.slab === null ? "—" : `${rupees(cashback.monthly)} / month`,
+      note: cashback.slab === null ? `Starts at ${rupees(cashback.next ?? 0)} invested` : `Month ${cashback.monthsDone} of ${CASHBACK_MONTHS}`,
+      icon: HandCoins,
+    },
+    { label: "Leadership rank", value: rank.current?.title ?? "—", note: rank.next ? `Next: ${rank.next.title} at ${rank.next.clients} clients` : "Top rank reached", icon: Award },
+    { label: "Travel reward", value: travel.current?.title ?? "—", note: travel.next ? `Next: ${travel.next.title} at ${travel.next.clients} clients` : "All destinations reached", icon: Plane },
+    { label: "Awards & rewards", value: award.current?.title ?? "—", note: award.next ? `Next at ${award.next.clients} clients` : "Every award reached", icon: Gift },
+  ];
 
   const cards = [
     { label: "Member ID", value: profile.member_id, note: "Share this as a Sponsor ID", icon: IdCard },
@@ -55,13 +70,15 @@ function DashboardPage() {
     { label: "Monthly brokerage (preview)", value: money(brokerage.total), note: "Estimate, not yet payable", icon: Network },
     { label: "Team members", value: String(totals.members), note: `${totals.active} active`, icon: Users },
     { label: "Team business volume", value: money(totals.volume), note: "Verified investments in your team", icon: Wallet },
-    { label: "Leadership rank", value: rank.current?.title ?? "—", note: rank.next ? `Next: ${rank.next.title} at ${rank.next.clients} clients` : "Top rank reached", icon: Award },
-    { label: "Travel reward", value: travel.current?.title ?? "—", note: travel.next ? `Next: ${travel.next.title} at ${travel.next.clients} clients` : "All destinations reached", icon: Plane },
+    ...(status.isLeader ? leaderCards : []),
   ];
 
   return (
     <>
-      <PageHeader eyebrow="Member dashboard" title={`Hello, ${profile.full_name}`} />
+      <NewsTicker />
+      <div className="mt-5">
+        <PageHeader eyebrow="Member dashboard" title={`Hello, ${profile.full_name}`} />
+      </div>
 
       {!active && (
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-[22px] bg-primary p-6 text-primary-foreground md:p-8">

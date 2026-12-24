@@ -40,6 +40,7 @@ import {
 } from "@/components/ui/sidebar";
 import { useSignOut } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
+import { isDirectLoginTab } from "@/lib/direct-login";
 import { myStatusQuery } from "@/lib/plan.queries";
 
 // Member area gate. Client-only: the session lives in the browser, which the server cannot read.
@@ -73,7 +74,7 @@ type MemberPath =
   | "/admin/reports"
   | "/admin/settings";
 
-const MENU: { to: MemberPath; label: string; icon: LucideIcon }[] = [
+const ALL_MENU: { to: MemberPath; label: string; icon: LucideIcon }[] = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/membership", label: "Membership", icon: BadgeCheck },
   { to: "/investments", label: "Portfolio", icon: TrendingUp },
@@ -93,7 +94,7 @@ const ADMIN_MENU: { to: MemberPath; label: string; icon: LucideIcon }[] = [
   { to: "/admin/members", label: "Members", icon: ContactRound },
   { to: "/admin/investments", label: "All Investments", icon: Coins },
   { to: "/admin/reports", label: "Reports", icon: ChartColumn },
-  { to: "/admin/settings", label: "Plan Settings", icon: Settings },
+  { to: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
 const itemClass =
@@ -104,6 +105,8 @@ function MemberMenu() {
   const { setOpenMobile } = useSidebar();
   const signOut = useSignOut();
   const { data: status } = useQuery(myStatusQuery(user.id));
+  // Leadership & Rewards is shown only to members the admin has switched on as Leader.
+  const MENU = ALL_MENU.filter((item) => item.to !== "/rewards" || status?.isLeader === true);
   const groups = status?.isAdmin
     ? [
         { name: "Admin menu", title: "Admin", items: ADMIN_MENU },
@@ -152,6 +155,21 @@ function MemberMenu() {
 
 function MemberLayout() {
   const { user } = Route.useRouteContext();
+  const signOut = useSignOut();
+  const { data: status } = useQuery(myStatusQuery(user.id));
+  if (status?.blocked) {
+    return (
+      <div className="grid min-h-screen place-items-center bg-card p-6 text-center">
+        <div className="max-w-md rounded-[22px] bg-background p-8 shadow-soft">
+          <h1 className="text-xl font-medium">This account is blocked</h1>
+          <p className="mt-2 text-sm text-muted-foreground">Please contact MW Grow support to have your account opened again.</p>
+          <button type="button" onClick={() => void signOut()} className="mt-6 inline-flex h-11 items-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground">
+            Log out
+          </button>
+        </div>
+      </div>
+    );
+  }
   return (
     <SidebarProvider>
       <MemberMenu />
@@ -160,6 +178,11 @@ function MemberLayout() {
           <SidebarTrigger aria-label="Open or close the menu" />
           <p className="min-w-0 truncate text-sm text-muted-foreground">{user.email}</p>
         </header>
+        {isDirectLoginTab() && (
+          <p className="bg-accent px-4 py-2 text-center text-sm font-medium text-accent-foreground print:hidden">
+            Admin view of this member's account. Close this tab when you are done.
+          </p>
+        )}
         <div className="mx-auto w-full max-w-[1200px] px-4 pt-6 pb-16 md:px-8 print:p-0">
           <Outlet />
         </div>

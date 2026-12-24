@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, redirect, Link } from "@tanstack/react-router";
 import { format } from "date-fns";
 import { BadgeCheck, Clock, Landmark, TrendingUp, Users, Wallet } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { authField, authLabel } from "@/components/member/AuthShell";
@@ -45,7 +45,6 @@ function AdminPage() {
   const [payoutId, setPayoutId] = useState<string | null>(null);
   const [payoutNote, setPayoutNote] = useState("");
   const [payoutRef, setPayoutRef] = useState("");
-  const [credit, setCredit] = useState({ memberId: "", amount: "", note: "" });
   const review = pending.find((p) => p.id === reviewId) ?? null;
   const payout = payouts.find((p) => p.id === payoutId) ?? null;
   const refreshAll = () => Promise.all([queryClient.invalidateQueries({ queryKey: ["admin"] }), queryClient.invalidateQueries({ queryKey: ["member"] })]);
@@ -85,25 +84,6 @@ function AdminPage() {
     },
     onError: (e) => toast.error(e.message),
   });
-
-  const addCredit = useMutation({
-    mutationFn: async (input: { memberId: string; amount: number; note: string }) => {
-      const { data, error } = await supabase.rpc("admin_credit_wallet", { p_member_id: input.memberId, p_amount: input.amount, p_note: input.note });
-      if (error) throw new Error(error.message);
-      return data;
-    },
-    onSuccess: async (txn) => {
-      setCredit({ memberId: "", amount: "", note: "" });
-      await refreshAll();
-      toast.success(`Added to the member's wallet (${txn})`);
-    },
-    onError: (e) => toast.error(e.message),
-  });
-
-  const onCredit = (e: FormEvent) => {
-    e.preventDefault();
-    addCredit.mutate({ memberId: credit.memberId, amount: Number(credit.amount), note: credit.note });
-  };
 
   const cards = [
     { label: "Registered members", value: String(overview?.members ?? 0), icon: Users },
@@ -296,54 +276,10 @@ function AdminPage() {
 
       <section className={`${panel} mt-4`}>
         <h2 className="text-xl font-medium">Add income to a member's wallet</h2>
-        <p className="mt-2 text-sm text-muted-foreground">Members can only withdraw what you add here. Each entry is recorded and cannot be edited afterwards.</p>
-        <form onSubmit={onCredit} className="mt-5 grid gap-4 sm:grid-cols-[10rem_8rem_minmax(0,1fr)_auto] sm:items-end">
-          <div>
-            <label htmlFor="credit-member" className={authLabel}>
-              Member ID
-            </label>
-            <input
-              id="credit-member"
-              required
-              maxLength={12}
-              value={credit.memberId}
-              onChange={(e) => setCredit((c) => ({ ...c, memberId: e.target.value.toUpperCase() }))}
-              placeholder="MW875623"
-              className={authField}
-            />
-          </div>
-          <div>
-            <label htmlFor="credit-amount" className={authLabel}>
-              Amount (USD)
-            </label>
-            <input
-              id="credit-amount"
-              required
-              inputMode="decimal"
-              value={credit.amount}
-              onChange={(e) => setCredit((c) => ({ ...c, amount: e.target.value }))}
-              className={authField}
-            />
-          </div>
-          <div>
-            <label htmlFor="credit-note" className={authLabel}>
-              What is it for?
-            </label>
-            <input
-              id="credit-note"
-              required
-              minLength={3}
-              maxLength={300}
-              value={credit.note}
-              onChange={(e) => setCredit((c) => ({ ...c, note: e.target.value }))}
-              placeholder="Monthly ROI, brokerage, reward…"
-              className={authField}
-            />
-          </div>
-          <button type="submit" disabled={addCredit.isPending} className={`${goldButton} h-12`}>
-            {addCredit.isPending ? "Adding…" : "Add to wallet"}
-          </button>
-        </form>
+        <p className="mt-2 text-sm text-muted-foreground">Members can only withdraw what you add. Use Add funds or Remove funds next to the member on the Members page.</p>
+        <Link to="/admin/members" className={`${goldButton} mt-5`}>
+          Open Members
+        </Link>
       </section>
 
       <Dialog

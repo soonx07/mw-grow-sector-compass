@@ -14,6 +14,25 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_action_pin: {
+        Row: {
+          id: boolean
+          pin_hash: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          pin_hash: string
+          updated_at?: string
+        }
+        Update: {
+          id?: boolean
+          pin_hash?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       admin_invites: {
         Row: {
           created_at: string
@@ -300,9 +319,11 @@ export type Database = {
       profiles: {
         Row: {
           activated_at: string | null
+          blocked_at: string | null
           created_at: string
           full_name: string
           id: string
+          is_leader: boolean
           member_id: string
           mobile: string
           sponsor_id: string | null
@@ -310,18 +331,22 @@ export type Database = {
         ComputedFields: never
         Insert: {
           activated_at?: string | null
+          blocked_at?: string | null
           created_at?: string
           full_name: string
           id: string
+          is_leader?: boolean
           member_id?: string
           mobile: string
           sponsor_id?: string | null
         }
         Update: {
           activated_at?: string | null
+          blocked_at?: string | null
           created_at?: string
           full_name?: string
           id?: string
+          is_leader?: boolean
           member_id?: string
           mobile?: string
           sponsor_id?: string | null
@@ -361,6 +386,70 @@ export type Database = {
           kind?: string
           title?: string | null
           volume_inr?: number | null
+        }
+        Relationships: []
+      }
+      site_settings: {
+        Row: {
+          color_accent: string | null
+          color_highlight: string | null
+          color_main: string | null
+          id: boolean
+          logo_path: string | null
+          member_id_prefix: string
+          meta_description: string
+          news_enabled: boolean
+          news_text: string
+          one_mobile_one_id: boolean
+          popup_enabled: boolean
+          popup_image_path: string | null
+          popup_note: string
+          popup_on_dashboard: boolean
+          popup_on_home: boolean
+          registration_open: boolean
+          site_blocked: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          color_accent?: string | null
+          color_highlight?: string | null
+          color_main?: string | null
+          id?: boolean
+          logo_path?: string | null
+          member_id_prefix?: string
+          meta_description?: string
+          news_enabled?: boolean
+          news_text?: string
+          one_mobile_one_id?: boolean
+          popup_enabled?: boolean
+          popup_image_path?: string | null
+          popup_note?: string
+          popup_on_dashboard?: boolean
+          popup_on_home?: boolean
+          registration_open?: boolean
+          site_blocked?: boolean
+          updated_at?: string
+        }
+        Update: {
+          color_accent?: string | null
+          color_highlight?: string | null
+          color_main?: string | null
+          id?: boolean
+          logo_path?: string | null
+          member_id_prefix?: string
+          meta_description?: string
+          news_enabled?: boolean
+          news_text?: string
+          one_mobile_one_id?: boolean
+          popup_enabled?: boolean
+          popup_image_path?: string | null
+          popup_note?: string
+          popup_on_dashboard?: boolean
+          popup_on_home?: boolean
+          registration_open?: boolean
+          site_blocked?: boolean
+          updated_at?: string
         }
         Relationships: []
       }
@@ -512,6 +601,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_activate_member: {
+        Args: { p_member_id: string; p_pin: string }
+        Returns: undefined
+      }
+      admin_adjust_wallet: {
+        Args: {
+          p_amount: number
+          p_member_id: string
+          p_note: string
+          p_pin: string
+        }
+        Returns: string
+      }
+      admin_check_pin: { Args: { p_pin: string }; Returns: boolean }
       admin_credit_wallet: {
         Args: { p_amount: number; p_member_id: string; p_note: string }
         Returns: string
@@ -529,9 +632,17 @@ export type Database = {
         }
         Returns: undefined
       }
+      admin_guard: { Args: { p_pin: string }; Returns: string }
       admin_list_members: {
         Args: { p_offset?: number; p_search?: string }
         Returns: Json
+      }
+      admin_member_for_action: {
+        Args: { p_member_id: string; p_pin: string }
+        Returns: {
+          is_admin: boolean
+          user_id: string
+        }[]
       }
       admin_overview: {
         Args: Record<PropertyKey, never>
@@ -545,6 +656,27 @@ export type Database = {
         }[]
       }
       admin_report: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_set_action_pin: {
+        Args: { p_current: string; p_new: string }
+        Returns: undefined
+      }
+      admin_set_member_blocked: {
+        Args: { p_blocked: boolean; p_member_id: string; p_pin: string }
+        Returns: string
+      }
+      admin_set_member_leader: {
+        Args: { p_leader: boolean; p_member_id: string; p_pin: string }
+        Returns: undefined
+      }
+      admin_update_member: {
+        Args: {
+          p_full_name: string
+          p_member_id: string
+          p_mobile: string
+          p_pin: string
+        }
+        Returns: string
+      }
       cancel_payment: { Args: { p_id: string }; Returns: undefined }
       cancel_withdrawal: { Args: { p_id: string }; Returns: undefined }
       company_sponsor_code: {

@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as DirectLoginRouteImport } from './routes/direct-login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedBrokerageRouteImport } from './routes/_authenticated/brokerage'
@@ -58,6 +59,11 @@ const AuthRoute = AuthRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DirectLoginRoute = DirectLoginRouteImport.update({
+  id: '/direct-login',
+  path: '/direct-login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RegisterRoute = RegisterRouteImport.update({
@@ -177,6 +183,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
+  '/direct-login': typeof DirectLoginRoute
   '/register': typeof RegisterRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/brokerage': typeof AuthenticatedBrokerageRoute
@@ -204,6 +211,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
+  '/direct-login': typeof DirectLoginRoute
   '/register': typeof RegisterRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/brokerage': typeof AuthenticatedBrokerageRoute
@@ -233,6 +241,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
+  '/direct-login': typeof DirectLoginRoute
   '/register': typeof RegisterRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/brokerage': typeof AuthenticatedBrokerageRoute
@@ -262,6 +271,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/contact'
+    | '/direct-login'
     | '/register'
     | '/admin'
     | '/brokerage'
@@ -289,6 +299,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/contact'
+    | '/direct-login'
     | '/register'
     | '/admin'
     | '/brokerage'
@@ -317,6 +328,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/contact'
+    | '/direct-login'
     | '/register'
     | '/_authenticated/admin'
     | '/_authenticated/brokerage'
@@ -346,6 +358,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AuthRoute: typeof AuthRoute
   ContactRoute: typeof ContactRoute
+  DirectLoginRoute: typeof DirectLoginRoute
   RegisterRoute: typeof RegisterRoute
   AdminLoginRoute: typeof AdminLoginRoute
   SectorsSlugRoute: typeof SectorsSlugRoute
@@ -387,6 +400,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/direct-login': {
+      id: '/direct-login'
+      path: '/direct-login'
+      fullPath: '/direct-login'
+      preLoaderRoute: typeof DirectLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/register': {
@@ -588,6 +608,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AuthRoute: AuthRoute,
   ContactRoute: ContactRoute,
+  DirectLoginRoute: DirectLoginRoute,
   RegisterRoute: RegisterRoute,
   AdminLoginRoute: AdminLoginRoute,
   SectorsSlugRoute: SectorsSlugRoute,

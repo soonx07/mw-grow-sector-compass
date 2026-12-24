@@ -64,6 +64,20 @@
       "when": 1798109351752,
       "tag": "0008_topups_short_term_only",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798111554666,
+      "tag": "0009_admin_member_controls",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798112123674,
+      "tag": "0010_site_settings",
+      "breakpoints": true
     }
   ]
 }

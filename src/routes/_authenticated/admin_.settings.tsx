@@ -3,18 +3,34 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { AdminLoginForm, PopupNewsSettings, WebsiteSettings } from "@/components/admin/SiteSettingsForms";
 import { authField, authLabel } from "@/components/member/AuthShell";
 import { PAY_TO_LABEL } from "@/components/member/DepositForm";
 import { MemberError, MemberNotFound } from "@/components/member/MemberError";
 import { goldButton, PageHeader, panel } from "@/components/member/ui";
 import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { adminMilestonesQuery, ensureAdmin } from "@/lib/admin.queries";
 import { methodLabel, money, PAY_METHODS, type PayMethod } from "@/lib/plan";
 import { brokerageLevelsQuery, paymentMethodsQuery, planSettingsQuery } from "@/lib/plan.queries";
+import { siteSettingsQuery } from "@/lib/site-settings";
+
+const TABS = [
+  { id: "website", label: "Website" },
+  { id: "popup", label: "Popup & News" },
+  { id: "payments", label: "Payments" },
+  { id: "plan", label: "Plan" },
+  { id: "security", label: "Security" },
+] as const;
+type TabId = (typeof TABS)[number]["id"];
 
 export const Route = createFileRoute("/_authenticated/admin_/settings")({
-  head: () => ({ meta: [{ title: "Plan Settings — MW Grow Admin" }, { name: "robots", content: "noindex" }] }),
+  validateSearch: (s: Record<string, unknown>): { tab?: TabId } => {
+    const tab = TABS.find((t) => t.id === s["tab"])?.id;
+    return tab && tab !== "website" ? { tab } : {};
+  },
+  head: () => ({ meta: [{ title: "Settings — MW Grow Admin" }, { name: "robots", content: "noindex" }] }),
   beforeLoad: ({ context: { queryClient, user } }) => ensureAdmin(queryClient, user.id),
   loader: ({ context: { queryClient } }) =>
     Promise.all([
@@ -22,6 +38,7 @@ export const Route = createFileRoute("/_authenticated/admin_/settings")({
       queryClient.ensureQueryData(paymentMethodsQuery()),
       queryClient.ensureQueryData(brokerageLevelsQuery()),
       queryClient.ensureQueryData(adminMilestonesQuery()),
+      queryClient.ensureQueryData(siteSettingsQuery()),
     ]),
   component: SettingsPage,
   errorComponent: MemberError,
@@ -37,6 +54,9 @@ const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
 const PHOTO_TYPES: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
 
 function SettingsPage() {
+  const { user } = Route.useRouteContext();
+  const tab = Route.useSearch().tab ?? "website";
+  const navigate = Route.useNavigate();
   const queryClient = useQueryClient();
   const { data: settings } = useSuspenseQuery(planSettingsQuery());
   const { data: methods } = useSuspenseQuery(paymentMethodsQuery());
@@ -70,9 +90,26 @@ function SettingsPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Admin" title="Plan settings" text="Plan amounts and rates, dollar rate, withdrawal charge, and where members send their Bank, UPI and Crypto payments." />
+      <PageHeader eyebrow="Admin" title="Settings" text="Website, popup and news, payment details, plan numbers and security." />
 
-      <form onSubmit={onRates} className={`${panel} mt-6`}>
+      <Tabs value={tab} onValueChange={(v) => void navigate({ to: ".", search: v === "website" ? {} : { tab: v as TabId } })} className="mt-6">
+        <div className="overflow-x-auto pb-1">
+          <TabsList className="h-auto w-max gap-1 rounded-full bg-background p-1 shadow-soft">
+            {TABS.map((t) => (
+              <TabsTrigger key={t.id} value={t.id} className="rounded-full px-4 py-2 text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                {t.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </div>
+        <TabsContent value="website" className="mt-4">
+          <WebsiteSettings />
+        </TabsContent>
+        <TabsContent value="popup" className="mt-4">
+          <PopupNewsSettings />
+        </TabsContent>
+        <TabsContent value="payments" className="mt-4">
+      <form onSubmit={onRates} className={panel}>
         <h2 className="text-xl font-medium">Rate and withdrawals</h2>
         <p className="mt-2 text-sm text-muted-foreground">New requests use these values. Requests already submitted keep the rate and charge they were made with.</p>
         <div className="mt-5 grid gap-5 sm:grid-cols-2">
@@ -107,9 +144,19 @@ function SettingsPage() {
         })}
       </div>
 
-      <PlanNumbers />
-      <BrokerageEditor />
-      <MilestonesEditor />
+        </TabsContent>
+        <TabsContent value="plan" className="mt-4 [&>*:first-child]:mt-0">
+          <PlanNumbers />
+          <BrokerageEditor />
+          <MilestonesEditor />
+        </TabsContent>
+        <TabsContent value="security" className="mt-4">
+          <div className="grid gap-4 lg:grid-cols-2 [&>*]:mt-0">
+            <ActionPinForm />
+            <AdminLoginForm currentEmail={user.email ?? ""} />
+          </div>
+        </TabsContent>
+      </Tabs>
     </>
   );
 }
@@ -469,6 +516,54 @@ function MilestonesEditor() {
       </div>
       <button type="submit" disabled={save.isPending} className={`${goldButton} mt-6`}>
         {save.isPending ? "Saving…" : "Save rewards"}
+      </button>
+    </form>
+  );
+}
+
+/** The password asked before every member control on the Members page. */
+function ActionPinForm() {
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const save = useMutation({
+    mutationFn: async () => {
+      if (!/^[0-9]{4,12}$/.test(next)) throw new Error("The new action password must be 4 to 12 digits");
+      const { error } = await supabase.rpc("admin_set_action_pin", { p_current: current, p_new: next });
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: () => {
+      setCurrent("");
+      setNext("");
+      toast.success("Action password changed");
+    },
+    onError: (e) => toast.error(e.message),
+  });
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        save.mutate();
+      }}
+      className={`${panel} mt-4`}
+    >
+      <h2 className="text-xl font-medium">Action password</h2>
+      <p className="mt-2 text-sm text-muted-foreground">Asked before every member control on the Members page: edit, block, funds, activation, Leader, direct login and password reset.</p>
+      <div className="mt-5 grid gap-5 sm:grid-cols-2">
+        <div>
+          <label htmlFor="pin-current" className={authLabel}>
+            Current action password
+          </label>
+          <input id="pin-current" type="password" inputMode="numeric" autoComplete="off" value={current} onChange={(e) => setCurrent(e.target.value)} className={authField} />
+        </div>
+        <div>
+          <label htmlFor="pin-new" className={authLabel}>
+            New action password (4 to 12 digits)
+          </label>
+          <input id="pin-new" type="password" inputMode="numeric" autoComplete="off" value={next} onChange={(e) => setNext(e.target.value)} className={authField} />
+        </div>
+      </div>
+      <button type="submit" disabled={save.isPending} className={`${goldButton} mt-6`}>
+        {save.isPending ? "Saving…" : "Change action password"}
       </button>
     </form>
   );

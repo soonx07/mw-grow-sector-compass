@@ -22,11 +22,15 @@ const memberSchema = z.object({
   sponsor_id: z.string(),
   created_at: z.string(),
   activated_at: z.string().nullable(),
+  blocked: z.boolean(),
+  is_leader: z.boolean(),
+  is_admin: z.boolean(),
   direct_members: z.number(),
   short_amount: z.number(),
   long_amount: z.number(),
   wallet_balance: z.number(),
 });
+export type AdminMember = z.infer<typeof memberSchema>;
 const membersSchema = z.object({ total: z.number(), rows: z.array(memberSchema) });
 
 export const adminMembersQuery = (search: string, page: number) =>

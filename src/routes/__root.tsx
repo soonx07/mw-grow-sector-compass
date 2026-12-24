@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import {
   Outlet,
   Link,
@@ -16,7 +16,9 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { Toaster } from "@/components/ui/sonner";
+import { SitePopup } from "@/components/site/SiteExtras";
 import { AuthProvider } from "@/hooks/use-auth";
+import { DEFAULT_DESCRIPTION, siteSettingsQuery, themeCss } from "@/lib/site-settings";
 
 function NotFoundComponent() {
   return (
@@ -79,27 +81,22 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
+  loader: ({ context }) => context.queryClient.ensureQueryData(siteSettingsQuery()),
+  head: ({ loaderData }) => {
+    // The admin can replace the description in Plan Settings; each page may still set its own.
+    const description = loaderData?.metaDescription.trim() || DEFAULT_DESCRIPTION;
+    return {
     // Each content route, / included, must still set its own head(). Never add og:image or
     // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "MW Grow — Invest · Grow · Prosper" },
-      {
-        name: "description",
-        content:
-          "MW Grow is a business consulting partner for the education, finance, service, health product and retail sectors.",
-      },
+      { name: "description", content: description },
       { name: "author", content: "MW Grow" },
       { property: "og:site_name", content: "MW Grow" },
       { property: "og:title", content: "MW Grow — Invest · Grow · Prosper" },
-      {
-        property: "og:description",
-        content:
-          "MW Grow is a business consulting partner for the education, finance, service, health product and retail sectors.",
-      },
+      { property: "og:description", content: description },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -116,7 +113,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "icon", type: "image/png", href: "/favicon.png" },
     ],
-  }),
+    };
+  },
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -138,7 +136,7 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 // The member area has its own header, so the marketing header and footer step aside there.
-const MEMBER_PATHS = ["/dashboard", "/welcome", "/membership", "/investments", "/top-up", "/withdraw", "/team", "/view-tree", "/brokerage", "/rewards", "/transactions", "/profile", "/admin"];
+const MEMBER_PATHS = ["/direct-login", "/dashboard", "/welcome", "/membership", "/investments", "/top-up", "/withdraw", "/team", "/view-tree", "/brokerage", "/rewards", "/transactions", "/profile", "/admin"];
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
@@ -147,8 +145,31 @@ function RootComponent() {
       s.location.pathname !== "/admin/login" && MEMBER_PATHS.some((p) => s.location.pathname === p || s.location.pathname.startsWith(`${p}/`)),
   });
 
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const site = Route.useLoaderData();
+
   return (
     <QueryClientProvider client={queryClient}>
+      <SiteShell initial={site} pathname={pathname} inMemberArea={inMemberArea} />
+    </QueryClientProvider>
+  );
+}
+
+type Site = ReturnType<typeof Route.useLoaderData>;
+
+function SiteShell({ initial, pathname, inMemberArea }: { initial: Site; pathname: string; inMemberArea: boolean }) {
+  // Fresh after an admin saves; the loader's copy covers the first paint.
+  const { data: site = initial } = useQuery(siteSettingsQuery());
+  const css = themeCss(site);
+  // "Block website" blanks every page except the admin area, so the admin can switch it off again.
+  const blocked = site.siteBlocked && pathname !== "/admin" && !pathname.startsWith("/admin/");
+
+  return (
+    <>
+      {css && <style>{css}</style>}
+      {blocked ? (
+        <div className="min-h-screen bg-white" />
+      ) : (
       <AuthProvider>
         {!inMemberArea && <Header />}
         <main>
@@ -156,8 +177,10 @@ function RootComponent() {
           <Outlet />
         </main>
         {!inMemberArea && <Footer />}
+        <SitePopup path={pathname} />
         <Toaster position="top-center" />
       </AuthProvider>
-    </QueryClientProvider>
+      )}
+    </>
   );
 }

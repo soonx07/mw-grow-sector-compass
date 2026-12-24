@@ -14,7 +14,7 @@ const sponsorId = z
   .trim()
   .toUpperCase()
   .min(1, "Please enter your Sponsor ID")
-  .regex(/^MW[0-9]{6,10}$/, "A Sponsor ID looks like MW100001");
+  .regex(/^[A-Z]{2,5}[0-9]{6,10}$/, "A Sponsor ID looks like MW100001");
 
 export const registerSchema = z
   .object({

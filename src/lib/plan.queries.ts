@@ -48,12 +48,17 @@ export const myStatusQuery = (userId: string) =>
     queryKey: ["member", userId, "status"],
     queryFn: async () => {
       const [profile, admin] = await Promise.all([
-        supabase.from("profiles").select("activated_at").eq("id", userId).maybeSingle(),
+        supabase.from("profiles").select("activated_at, blocked_at, is_leader").eq("id", userId).maybeSingle(),
         supabase.rpc("has_role", { _user_id: userId, _role: "admin" }),
       ]);
       if (profile.error) fail(profile.error.message);
       if (admin.error) fail(admin.error.message);
-      return { activatedAt: profile.data?.activated_at ?? null, isAdmin: admin.data === true };
+      return {
+        activatedAt: profile.data?.activated_at ?? null,
+        blocked: (profile.data?.blocked_at ?? null) !== null,
+        isLeader: profile.data?.is_leader === true,
+        isAdmin: admin.data === true,
+      };
     },
   });
 

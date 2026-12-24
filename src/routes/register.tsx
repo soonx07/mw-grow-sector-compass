@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { MailCheck } from "lucide-react";
@@ -7,12 +7,13 @@ import { useState, type FormEvent } from "react";
 import { AuthShell, FieldError, authField, authLabel, authSubmit } from "@/components/member/AuthShell";
 import { supabase } from "@/integrations/supabase/client";
 import { checkRegistration } from "@/lib/member.functions";
+import { siteSettingsQuery } from "@/lib/site-settings";
 import { registerSchema, type RegisterFields } from "@/lib/member.schema";
 
 export const Route = createFileRoute("/register")({
   validateSearch: (s: Record<string, unknown>): { ref?: string } => {
     const r = s["ref"];
-    return typeof r === "string" && /^MW[0-9]{6,10}$/i.test(r) ? { ref: r.toUpperCase() } : {};
+    return typeof r === "string" && /^[A-Z]{2,5}[0-9]{6,10}$/i.test(r) ? { ref: r.toUpperCase() } : {};
   },
   head: () => ({
     meta: [
@@ -34,6 +35,7 @@ function RegisterPage() {
   const { ref } = Route.useSearch();
   const navigate = useNavigate();
   const check = useServerFn(checkRegistration);
+  const { data: site } = useQuery(siteSettingsQuery());
   const [values, setValues] = useState<RegisterFields>({
     fullName: "",
     email: "",
@@ -115,7 +117,12 @@ function RegisterPage() {
       text="Register with the Sponsor ID of the member who invited you. Your own Member ID is created the moment you join."
       points={["Your personal Member ID and referral link", "A welcome letter confirming your membership", "A dashboard to follow your team as it grows"]}
     >
-      {confirmEmail ? (
+      {site && !site.registrationOpen ? (
+        <div className="py-10 text-center">
+          <h2 className="text-2xl font-medium">Registration is closed</h2>
+          <p className="mt-3 text-sm text-muted-foreground">New memberships are not being accepted right now. Please check back later.</p>
+        </div>
+      ) : confirmEmail ? (
         <div className="py-6 text-center">
           <span className="mx-auto grid size-14 place-items-center rounded-full bg-accent text-accent-foreground">
             <MailCheck className="size-6" strokeWidth={1.75} />

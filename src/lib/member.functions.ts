@@ -15,6 +15,10 @@ export const checkRegistration = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const failed: CheckResult = { ok: false, field: "form", message: "We couldn't check your details. Please try again." };
 
+    // A missing settings row or table means the defaults: open, one mobile per ID.
+    const { data: site } = await supabaseAdmin.from("site_settings").select("registration_open, one_mobile_one_id").maybeSingle();
+    if (site && !site.registration_open) return { ok: false, field: "form", message: "Registration is closed right now." };
+
     if (data.sponsorId !== COMPANY_SPONSOR_ID) {
       const { data: sponsor, error } = await supabaseAdmin
         .from("profiles")
@@ -28,11 +32,8 @@ export const checkRegistration = createServerFn({ method: "POST" })
       if (!sponsor) return { ok: false, field: "sponsorId", message: "This Sponsor ID does not exist" };
     }
 
-    const { data: taken, error } = await supabaseAdmin
-      .from("profiles")
-      .select("id")
-      .eq("mobile", data.mobile)
-      .maybeSingle();
+    if (site && !site.one_mobile_one_id) return { ok: true };
+    const { data: taken, error } = await supabaseAdmin.from("profiles").select("id").eq("mobile", data.mobile).limit(1).maybeSingle();
     if (error) {
       console.error("mobile lookup failed", error.message);
       return failed;

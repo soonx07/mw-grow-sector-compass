@@ -89,3 +89,22 @@ export function milestoneProgress<T extends { clients: number }>(clients: number
   const percent = next ? Math.min(100, Math.max(0, Math.round(((clients - from) / (next.clients - from)) * 100))) : 100;
   return { current, next, percent };
 }
+
+// 60-month cashback from the business plan: 0.5% of the investment slab each month, for 60 months.
+export const CASHBACK_MONTHS = 60;
+export const CASHBACK_MONTHLY_PCT = 0.5;
+export const CASHBACK_SLABS_INR = [50_000, 100_000, 200_000, 500_000, 1_000_000, 1_500_000, 2_000_000, 2_500_000, 5_000_000, 10_000_000];
+export const cashbackMonthly = (slabInr: number) => round2((slabInr * CASHBACK_MONTHLY_PCT) / 100);
+
+/** The member's cashback slab is the highest one their investment (in rupees) has reached. */
+export function cashbackPreview(investedUsd: number, usdInrRate: number, activatedAt: Date | null, now: Date) {
+  const investedInr = round2(investedUsd * usdInrRate);
+  const slab = CASHBACK_SLABS_INR.filter((s) => investedInr >= s).at(-1) ?? null;
+  return {
+    investedInr,
+    slab,
+    monthly: slab === null ? 0 : cashbackMonthly(slab),
+    next: CASHBACK_SLABS_INR.find((s) => s > investedInr) ?? null,
+    monthsDone: activatedAt ? Math.min(CASHBACK_MONTHS, completedMonths(activatedAt, now)) : 0,
+  };
+}

@@ -30,7 +30,7 @@ const DETAILS_HINT: Record<PayMethod, string> = {
   upi: "Your UPI ID and the name on it",
   crypto: "Your wallet address and its network (for example USDT TRC20)",
 };
-const ENTRY_LABEL: Record<string, string> = { credit: "Added to wallet", withdrawal: "Withdrawal request", refund: "Returned to wallet" };
+const ENTRY_LABEL: Record<string, string> = { credit: "Added to wallet", debit: "Removed from wallet", withdrawal: "Withdrawal request", refund: "Returned to wallet" };
 
 function WithdrawPage() {
   const { user } = Route.useRouteContext();
