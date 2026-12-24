@@ -136,7 +136,7 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 // The member area has its own header, so the marketing header and footer step aside there.
-const MEMBER_PATHS = ["/direct-login", "/dashboard", "/welcome", "/membership", "/investments", "/top-up", "/withdraw", "/team", "/view-tree", "/brokerage", "/rewards", "/transactions", "/profile", "/admin"];
+const MEMBER_PATHS = ["/direct-login", "/dashboard", "/welcome", "/membership", "/investments", "/top-up", "/withdraw", "/income", "/payout-ledger", "/team", "/view-tree", "/brokerage", "/rewards", "/transactions", "/profile", "/admin"];
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
