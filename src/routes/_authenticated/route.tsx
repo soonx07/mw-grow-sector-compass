@@ -6,6 +6,9 @@ import {
   Coins,
   ContactRound,
   Award,
+  Banknote,
+  CalendarClock,
+  ScrollText,
   BadgeCheck,
   CirclePlus,
   FileText,
@@ -22,6 +25,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { NotificationBell } from "@/components/member/NotificationBell";
 import { Logo } from "@/components/site/Logo";
 import {
   Sidebar,
@@ -61,6 +65,10 @@ type MemberPath =
   | "/investments"
   | "/top-up"
   | "/withdraw"
+  | "/income"
+  | "/payout-ledger"
+  | "/admin/income-closing"
+  | "/admin/payout-ledger"
   | "/brokerage"
   | "/team"
   | "/view-tree"
@@ -80,6 +88,8 @@ const ALL_MENU: { to: MemberPath; label: string; icon: LucideIcon }[] = [
   { to: "/investments", label: "Portfolio", icon: TrendingUp },
   { to: "/top-up", label: "Deposit", icon: CirclePlus },
   { to: "/withdraw", label: "Withdraw", icon: HandCoins },
+  { to: "/income", label: "My Income", icon: Banknote },
+  { to: "/payout-ledger", label: "Payout Ledger", icon: ScrollText },
   { to: "/brokerage", label: "Brokerage Income", icon: Network },
   { to: "/team", label: "My Team & Referral", icon: Users },
   { to: "/view-tree", label: "View Tree", icon: GitBranch },
@@ -93,6 +103,8 @@ const ADMIN_MENU: { to: MemberPath; label: string; icon: LucideIcon }[] = [
   { to: "/admin", label: "Admin Dashboard", icon: ShieldCheck },
   { to: "/admin/members", label: "Members", icon: ContactRound },
   { to: "/admin/investments", label: "All Investments", icon: Coins },
+  { to: "/admin/income-closing", label: "Income Closing", icon: CalendarClock },
+  { to: "/admin/payout-ledger", label: "Payout Ledger", icon: ScrollText },
   { to: "/admin/reports", label: "Reports", icon: ChartColumn },
   { to: "/admin/settings", label: "Settings", icon: Settings },
 ];
@@ -176,7 +188,8 @@ function MemberLayout() {
       <SidebarInset className="min-w-0 bg-card">
         <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border bg-card/90 px-4 backdrop-blur print:hidden">
           <SidebarTrigger aria-label="Open or close the menu" />
-          <p className="min-w-0 truncate text-sm text-muted-foreground">{user.email}</p>
+          <p className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{user.email}</p>
+          <NotificationBell userId={user.id} />
         </header>
         {isDirectLoginTab() && (
           <p className="bg-accent px-4 py-2 text-center text-sm font-medium text-accent-foreground print:hidden">

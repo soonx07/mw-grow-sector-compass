@@ -19,8 +19,10 @@ import { Route as RegisterRouteImport } from './routes/register'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedBrokerageRouteImport } from './routes/_authenticated/brokerage'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedIncomeRouteImport } from './routes/_authenticated/income'
 import { Route as AuthenticatedInvestmentsRouteImport } from './routes/_authenticated/investments'
 import { Route as AuthenticatedMembershipRouteImport } from './routes/_authenticated/membership'
+import { Route as AuthenticatedPayoutLedgerRouteImport } from './routes/_authenticated/payout-ledger'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedRewardsRouteImport } from './routes/_authenticated/rewards'
 import { Route as AuthenticatedTeamRouteImport } from './routes/_authenticated/team'
@@ -32,8 +34,10 @@ import { Route as AuthenticatedWithdrawRouteImport } from './routes/_authenticat
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as SectorsIndexRouteImport } from './routes/sectors.index'
 import { Route as SectorsSlugRouteImport } from './routes/sectors.$slug'
+import { Route as AuthenticatedAdminIncomeClosingRouteImport } from './routes/_authenticated/admin_.income-closing'
 import { Route as AuthenticatedAdminInvestmentsRouteImport } from './routes/_authenticated/admin_.investments'
 import { Route as AuthenticatedAdminMembersRouteImport } from './routes/_authenticated/admin_.members'
+import { Route as AuthenticatedAdminPayoutLedgerRouteImport } from './routes/_authenticated/admin_.payout-ledger'
 import { Route as AuthenticatedAdminReportsRouteImport } from './routes/_authenticated/admin_.reports'
 import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin_.settings'
 import { Route as ApiWorkflowsWorkflowIdStepsRouteImport } from './routes/api/workflows/$workflowId/steps'
@@ -87,6 +91,11 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedIncomeRoute = AuthenticatedIncomeRouteImport.update({
+  id: '/income',
+  path: '/income',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedInvestmentsRoute =
   AuthenticatedInvestmentsRouteImport.update({
     id: '/investments',
@@ -98,6 +107,12 @@ const AuthenticatedMembershipRoute = AuthenticatedMembershipRouteImport.update({
   path: '/membership',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPayoutLedgerRoute =
+  AuthenticatedPayoutLedgerRouteImport.update({
+    id: '/payout-ledger',
+    path: '/payout-ledger',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -154,6 +169,12 @@ const SectorsSlugRoute = SectorsSlugRouteImport.update({
   path: '/sectors/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminIncomeClosingRoute =
+  AuthenticatedAdminIncomeClosingRouteImport.update({
+    id: '/admin_/income-closing',
+    path: '/admin/income-closing',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminInvestmentsRoute =
   AuthenticatedAdminInvestmentsRouteImport.update({
     id: '/admin_/investments',
@@ -164,6 +185,12 @@ const AuthenticatedAdminMembersRoute =
   AuthenticatedAdminMembersRouteImport.update({
     id: '/admin_/members',
     path: '/admin/members',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminPayoutLedgerRoute =
+  AuthenticatedAdminPayoutLedgerRouteImport.update({
+    id: '/admin_/payout-ledger',
+    path: '/admin/payout-ledger',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedAdminReportsRoute =
@@ -195,8 +222,10 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRoute
   '/brokerage': typeof AuthenticatedBrokerageRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/income': typeof AuthenticatedIncomeRoute
   '/investments': typeof AuthenticatedInvestmentsRoute
   '/membership': typeof AuthenticatedMembershipRoute
+  '/payout-ledger': typeof AuthenticatedPayoutLedgerRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/rewards': typeof AuthenticatedRewardsRoute
   '/team': typeof AuthenticatedTeamRoute
@@ -208,8 +237,10 @@ export interface FileRoutesByFullPath {
   '/admin/login': typeof AdminLoginRoute
   '/sectors/$slug': typeof SectorsSlugRoute
   '/sectors/': typeof SectorsIndexRoute
+  '/admin/income-closing': typeof AuthenticatedAdminIncomeClosingRoute
   '/admin/investments': typeof AuthenticatedAdminInvestmentsRoute
   '/admin/members': typeof AuthenticatedAdminMembersRoute
+  '/admin/payout-ledger': typeof AuthenticatedAdminPayoutLedgerRoute
   '/admin/reports': typeof AuthenticatedAdminReportsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
@@ -224,8 +255,10 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminRoute
   '/brokerage': typeof AuthenticatedBrokerageRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/income': typeof AuthenticatedIncomeRoute
   '/investments': typeof AuthenticatedInvestmentsRoute
   '/membership': typeof AuthenticatedMembershipRoute
+  '/payout-ledger': typeof AuthenticatedPayoutLedgerRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/rewards': typeof AuthenticatedRewardsRoute
   '/team': typeof AuthenticatedTeamRoute
@@ -237,8 +270,10 @@ export interface FileRoutesByTo {
   '/admin/login': typeof AdminLoginRoute
   '/sectors/$slug': typeof SectorsSlugRoute
   '/sectors': typeof SectorsIndexRoute
+  '/admin/income-closing': typeof AuthenticatedAdminIncomeClosingRoute
   '/admin/investments': typeof AuthenticatedAdminInvestmentsRoute
   '/admin/members': typeof AuthenticatedAdminMembersRoute
+  '/admin/payout-ledger': typeof AuthenticatedAdminPayoutLedgerRoute
   '/admin/reports': typeof AuthenticatedAdminReportsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
@@ -255,8 +290,10 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/brokerage': typeof AuthenticatedBrokerageRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/income': typeof AuthenticatedIncomeRoute
   '/_authenticated/investments': typeof AuthenticatedInvestmentsRoute
   '/_authenticated/membership': typeof AuthenticatedMembershipRoute
+  '/_authenticated/payout-ledger': typeof AuthenticatedPayoutLedgerRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/rewards': typeof AuthenticatedRewardsRoute
   '/_authenticated/team': typeof AuthenticatedTeamRoute
@@ -268,8 +305,10 @@ export interface FileRoutesById {
   '/admin/login': typeof AdminLoginRoute
   '/sectors/$slug': typeof SectorsSlugRoute
   '/sectors/': typeof SectorsIndexRoute
+  '/_authenticated/admin_/income-closing': typeof AuthenticatedAdminIncomeClosingRoute
   '/_authenticated/admin_/investments': typeof AuthenticatedAdminInvestmentsRoute
   '/_authenticated/admin_/members': typeof AuthenticatedAdminMembersRoute
+  '/_authenticated/admin_/payout-ledger': typeof AuthenticatedAdminPayoutLedgerRoute
   '/_authenticated/admin_/reports': typeof AuthenticatedAdminReportsRoute
   '/_authenticated/admin_/settings': typeof AuthenticatedAdminSettingsRoute
   '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
@@ -286,8 +325,10 @@ export interface FileRouteTypes {
     | '/admin'
     | '/brokerage'
     | '/dashboard'
+    | '/income'
     | '/investments'
     | '/membership'
+    | '/payout-ledger'
     | '/profile'
     | '/rewards'
     | '/team'
@@ -299,8 +340,10 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/sectors/$slug'
     | '/sectors/'
+    | '/admin/income-closing'
     | '/admin/investments'
     | '/admin/members'
+    | '/admin/payout-ledger'
     | '/admin/reports'
     | '/admin/settings'
     | '/api/workflows/$workflowId/steps'
@@ -315,8 +358,10 @@ export interface FileRouteTypes {
     | '/admin'
     | '/brokerage'
     | '/dashboard'
+    | '/income'
     | '/investments'
     | '/membership'
+    | '/payout-ledger'
     | '/profile'
     | '/rewards'
     | '/team'
@@ -328,8 +373,10 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/sectors/$slug'
     | '/sectors'
+    | '/admin/income-closing'
     | '/admin/investments'
     | '/admin/members'
+    | '/admin/payout-ledger'
     | '/admin/reports'
     | '/admin/settings'
     | '/api/workflows/$workflowId/steps'
@@ -345,8 +392,10 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/brokerage'
     | '/_authenticated/dashboard'
+    | '/_authenticated/income'
     | '/_authenticated/investments'
     | '/_authenticated/membership'
+    | '/_authenticated/payout-ledger'
     | '/_authenticated/profile'
     | '/_authenticated/rewards'
     | '/_authenticated/team'
@@ -358,8 +407,10 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/sectors/$slug'
     | '/sectors/'
+    | '/_authenticated/admin_/income-closing'
     | '/_authenticated/admin_/investments'
     | '/_authenticated/admin_/members'
+    | '/_authenticated/admin_/payout-ledger'
     | '/_authenticated/admin_/reports'
     | '/_authenticated/admin_/settings'
     | '/api/workflows/$workflowId/steps'
@@ -451,6 +502,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/income': {
+      id: '/_authenticated/income'
+      path: '/income'
+      fullPath: '/income'
+      preLoaderRoute: typeof AuthenticatedIncomeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/investments': {
       id: '/_authenticated/investments'
       path: '/investments'
@@ -463,6 +521,13 @@ declare module '@tanstack/react-router' {
       path: '/membership'
       fullPath: '/membership'
       preLoaderRoute: typeof AuthenticatedMembershipRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/payout-ledger': {
+      id: '/_authenticated/payout-ledger'
+      path: '/payout-ledger'
+      fullPath: '/payout-ledger'
+      preLoaderRoute: typeof AuthenticatedPayoutLedgerRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/profile': {
@@ -542,6 +607,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SectorsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin_/income-closing': {
+      id: '/_authenticated/admin_/income-closing'
+      path: '/admin/income-closing'
+      fullPath: '/admin/income-closing'
+      preLoaderRoute: typeof AuthenticatedAdminIncomeClosingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin_/investments': {
       id: '/_authenticated/admin_/investments'
       path: '/admin/investments'
@@ -554,6 +626,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/members'
       fullPath: '/admin/members'
       preLoaderRoute: typeof AuthenticatedAdminMembersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin_/payout-ledger': {
+      id: '/_authenticated/admin_/payout-ledger'
+      path: '/admin/payout-ledger'
+      fullPath: '/admin/payout-ledger'
+      preLoaderRoute: typeof AuthenticatedAdminPayoutLedgerRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin_/reports': {
@@ -584,8 +663,10 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedBrokerageRoute: typeof AuthenticatedBrokerageRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedIncomeRoute: typeof AuthenticatedIncomeRoute
   AuthenticatedInvestmentsRoute: typeof AuthenticatedInvestmentsRoute
   AuthenticatedMembershipRoute: typeof AuthenticatedMembershipRoute
+  AuthenticatedPayoutLedgerRoute: typeof AuthenticatedPayoutLedgerRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedRewardsRoute: typeof AuthenticatedRewardsRoute
   AuthenticatedTeamRoute: typeof AuthenticatedTeamRoute
@@ -594,8 +675,10 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedViewTreeRoute: typeof AuthenticatedViewTreeRoute
   AuthenticatedWelcomeRoute: typeof AuthenticatedWelcomeRoute
   AuthenticatedWithdrawRoute: typeof AuthenticatedWithdrawRoute
+  AuthenticatedAdminIncomeClosingRoute: typeof AuthenticatedAdminIncomeClosingRoute
   AuthenticatedAdminInvestmentsRoute: typeof AuthenticatedAdminInvestmentsRoute
   AuthenticatedAdminMembersRoute: typeof AuthenticatedAdminMembersRoute
+  AuthenticatedAdminPayoutLedgerRoute: typeof AuthenticatedAdminPayoutLedgerRoute
   AuthenticatedAdminReportsRoute: typeof AuthenticatedAdminReportsRoute
   AuthenticatedAdminSettingsRoute: typeof AuthenticatedAdminSettingsRoute
 }
@@ -604,8 +687,10 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedBrokerageRoute: AuthenticatedBrokerageRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedIncomeRoute: AuthenticatedIncomeRoute,
   AuthenticatedInvestmentsRoute: AuthenticatedInvestmentsRoute,
   AuthenticatedMembershipRoute: AuthenticatedMembershipRoute,
+  AuthenticatedPayoutLedgerRoute: AuthenticatedPayoutLedgerRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedRewardsRoute: AuthenticatedRewardsRoute,
   AuthenticatedTeamRoute: AuthenticatedTeamRoute,
@@ -614,8 +699,10 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedViewTreeRoute: AuthenticatedViewTreeRoute,
   AuthenticatedWelcomeRoute: AuthenticatedWelcomeRoute,
   AuthenticatedWithdrawRoute: AuthenticatedWithdrawRoute,
+  AuthenticatedAdminIncomeClosingRoute: AuthenticatedAdminIncomeClosingRoute,
   AuthenticatedAdminInvestmentsRoute: AuthenticatedAdminInvestmentsRoute,
   AuthenticatedAdminMembersRoute: AuthenticatedAdminMembersRoute,
+  AuthenticatedAdminPayoutLedgerRoute: AuthenticatedAdminPayoutLedgerRoute,
   AuthenticatedAdminReportsRoute: AuthenticatedAdminReportsRoute,
   AuthenticatedAdminSettingsRoute: AuthenticatedAdminSettingsRoute,
 }
