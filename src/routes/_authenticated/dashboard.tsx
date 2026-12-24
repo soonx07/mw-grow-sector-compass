@@ -1,155 +1,95 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { format } from "date-fns";
-import { CalendarDays, Check, Copy, IdCard, UserCheck, Users } from "lucide-react";
-import { useState } from "react";
-import { toast } from "sonner";
+import { Award, BadgeCheck, CirclePlus, IdCard, Landmark, Network, Percent, Plane, TrendingUp, UserCheck, Users, Wallet } from "lucide-react";
 
 import { MemberError, MemberNotFound } from "@/components/member/MemberError";
-import { myProfileQuery, mySponsorQuery, myTeamQuery } from "@/lib/member.queries";
+import { goldButton, PageHeader, PreviewNote, StatCard } from "@/components/member/ui";
+import { myProfileQuery, mySponsorQuery } from "@/lib/member.queries";
+import { brokeragePreview, milestoneProgress, money, monthlyRoi, teamTotals } from "@/lib/plan";
+import { brokerageLevelsQuery, milestonesQuery, myInvestmentsQuery, myStatusQuery, myTeamLevelsQuery, planSettingsQuery } from "@/lib/plan.queries";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Member Dashboard — MW Grow" }, { name: "robots", content: "noindex" }] }),
-  loader: ({ context }) =>
+  loader: ({ context: { queryClient, user } }) =>
     Promise.all([
-      context.queryClient.ensureQueryData(myProfileQuery(context.user.id)),
-      context.queryClient.ensureQueryData(mySponsorQuery(context.user.id)),
-      context.queryClient.ensureQueryData(myTeamQuery(context.user.id)),
+      queryClient.ensureQueryData(myProfileQuery(user.id)),
+      queryClient.ensureQueryData(mySponsorQuery(user.id)),
+      queryClient.ensureQueryData(myStatusQuery(user.id)),
+      queryClient.ensureQueryData(myInvestmentsQuery(user.id)),
+      queryClient.ensureQueryData(myTeamLevelsQuery(user.id)),
+      queryClient.ensureQueryData(planSettingsQuery()),
+      queryClient.ensureQueryData(brokerageLevelsQuery()),
+      queryClient.ensureQueryData(milestonesQuery()),
     ]),
   component: DashboardPage,
   errorComponent: MemberError,
   notFoundComponent: MemberNotFound,
 });
 
-const day = (iso: string) => format(new Date(iso), "d MMM yyyy");
-
 function DashboardPage() {
   const { user } = Route.useRouteContext();
   const { data: profile } = useSuspenseQuery(myProfileQuery(user.id));
   const { data: sponsor } = useSuspenseQuery(mySponsorQuery(user.id));
-  const { data: team } = useSuspenseQuery(myTeamQuery(user.id));
-  const [copied, setCopied] = useState(false);
+  const { data: status } = useSuspenseQuery(myStatusQuery(user.id));
+  const { data: inv } = useSuspenseQuery(myInvestmentsQuery(user.id));
+  const { data: team } = useSuspenseQuery(myTeamLevelsQuery(user.id));
+  const { data: settings } = useSuspenseQuery(planSettingsQuery());
+  const { data: levels } = useSuspenseQuery(brokerageLevelsQuery());
+  const { data: milestones } = useSuspenseQuery(milestonesQuery());
   if (!profile) return <MemberNotFound />;
 
-  const referralLink = `${window.location.origin}/register?ref=${profile.member_id}`;
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(referralLink);
-      setCopied(true);
-      toast.success("Referral link copied");
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      toast.error("Couldn't copy. Please select the link and copy it.");
-    }
-  };
+  const totals = teamTotals(team);
+  const brokerage = brokeragePreview(levels, team, settings.short_roi_monthly_pct);
+  const rank = milestoneProgress(totals.active, milestones.filter((m) => m.kind === "leadership"));
+  const travel = milestoneProgress(totals.active, milestones.filter((m) => m.kind === "travel"));
+  const active = status.activatedAt !== null;
 
   const cards = [
     { label: "Member ID", value: profile.member_id, note: "Share this as a Sponsor ID", icon: IdCard },
+    { label: "Membership", value: active ? "Active" : "Not active", note: active ? "Payment verified" : "Activate to start", icon: BadgeCheck },
     { label: "Sponsor", value: sponsor?.member_id ?? "—", note: sponsor?.full_name ?? "", icon: UserCheck },
-    { label: "Direct team", value: String(team.total), note: team.total === 1 ? "member introduced" : "members introduced", icon: Users },
-    { label: "Member since", value: day(profile.created_at), note: "Date of joining", icon: CalendarDays },
+    { label: "Short-Term principal", value: money(inv.short), note: `${settings.short_roi_monthly_pct}% monthly rate`, icon: TrendingUp },
+    { label: "Long-Term principal", value: money(inv.long), note: "Held in your Long-Term account", icon: Landmark },
+    { label: "Top-up total", value: money(inv.topups), note: "Verified top-ups", icon: CirclePlus },
+    { label: "Monthly ROI (preview)", value: money(monthlyRoi(inv.short, settings.short_roi_monthly_pct)), note: "Estimate, not yet payable", icon: Percent },
+    { label: "Monthly brokerage (preview)", value: money(brokerage.total), note: "Estimate, not yet payable", icon: Network },
+    { label: "Team members", value: String(totals.members), note: `${totals.active} active`, icon: Users },
+    { label: "Team business volume", value: money(totals.volume), note: "Verified investments in your team", icon: Wallet },
+    { label: "Leadership rank", value: rank.current?.title ?? "—", note: rank.next ? `Next: ${rank.next.title} at ${rank.next.clients} clients` : "Top rank reached", icon: Award },
+    { label: "Travel reward", value: travel.current?.title ?? "—", note: travel.next ? `Next: ${travel.next.title} at ${travel.next.clients} clients` : "All destinations reached", icon: Plane },
   ];
 
   return (
-    <div className="site-container pt-6 pb-16">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0">
-          <p className="text-[11px] font-medium tracking-[0.12em] text-purple uppercase">Member dashboard</p>
-          <h1 className="mt-2 text-[2rem] leading-tight font-medium break-words md:text-[2.5rem]">Hello, {profile.full_name}</h1>
-        </div>
-        <Link to="/welcome" className="text-sm font-medium text-purple underline-offset-4 hover:underline">
-          View welcome letter
-        </Link>
-      </div>
+    <>
+      <PageHeader eyebrow="Member dashboard" title={`Hello, ${profile.full_name}`} />
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {cards.map((c) => (
-          <div key={c.label} className="rounded-[22px] bg-background p-6 shadow-soft">
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-[11px] tracking-[0.06em] text-muted-foreground uppercase">{c.label}</p>
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-card text-purple">
-                <c.icon className="size-[18px]" strokeWidth={1.75} />
-              </span>
-            </div>
-            <p className="mt-5 text-[1.6rem] leading-none font-medium">{c.value}</p>
-            <p className="mt-2 min-h-5 truncate text-sm text-muted-foreground">{c.note}</p>
+      {!active && (
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-[22px] bg-primary p-6 text-primary-foreground md:p-8">
+          <div className="min-w-0">
+            <h2 className="text-xl font-medium">Activate your membership</h2>
+            <p className="mt-2 max-w-xl text-sm text-cream/80">
+              Activation is {money(settings.activation_amount)}: {money(settings.activation_short)} goes to your Short-Term account and{" "}
+              {money(settings.activation_long)} to your Long-Term account.
+            </p>
           </div>
+          <Link to="/membership" className={goldButton}>
+            Activate now
+          </Link>
+        </div>
+      )}
+
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {cards.map((c) => (
+          <StatCard key={c.label} {...c} />
         ))}
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[1.5fr_1fr]">
-        <section className="rounded-[22px] bg-primary p-6 text-primary-foreground md:p-8">
-          <h2 className="text-xl font-medium">Your referral link</h2>
-          <p className="mt-2 max-w-lg text-sm text-cream/80">
-            Anyone who registers through this link joins with your Member ID already filled in as their Sponsor ID.
-          </p>
-          <div className="mt-6 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
-            <input
-              readOnly
-              aria-label="Referral link"
-              value={referralLink}
-              onFocus={(e) => e.target.select()}
-              className="h-12 w-full min-w-0 rounded-full bg-cream/10 px-5 text-sm text-cream outline-hidden focus-visible:ring-3 focus-visible:ring-accent"
-            />
-            <button
-              type="button"
-              onClick={() => void copy()}
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-accent px-6 text-sm font-medium text-accent-foreground transition-colors hover:bg-gold-deep"
-            >
-              {copied ? <Check className="size-4" /> : <Copy className="size-4" />} Copy link
-            </button>
-          </div>
-        </section>
-
-        <section className="rounded-[22px] bg-background p-6 shadow-soft md:p-8">
-          <h2 className="text-xl font-medium">Your details</h2>
-          <dl className="mt-5 grid gap-4 text-sm">
-            {[
-              { label: "Name", value: profile.full_name },
-              { label: "Email", value: user.email ?? "—" },
-              { label: "Mobile", value: profile.mobile },
-            ].map((d) => (
-              <div key={d.label} className="grid grid-cols-[5rem_minmax(0,1fr)] gap-3">
-                <dt className="text-muted-foreground">{d.label}</dt>
-                <dd className="font-medium break-words">{d.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+      <div className="mt-4">
+        <PreviewNote>
+          ROI and brokerage figures are previews worked out from verified investments. They are estimates only, are not guaranteed, and
+          cannot be withdrawn.
+        </PreviewNote>
       </div>
-
-      <section className="mt-4 rounded-[22px] bg-background p-6 shadow-soft md:p-8">
-        <h2 className="text-xl font-medium">Your direct team</h2>
-        {team.members.length === 0 ? (
-          <p className="mt-4 text-sm text-muted-foreground">
-            Nobody has joined with your Member ID yet. Share your referral link to introduce your first member.
-          </p>
-        ) : (
-          <div className="mt-5 overflow-x-auto">
-            <table className="w-full min-w-[420px] text-left text-sm">
-              <thead>
-                <tr className="border-b border-border text-[11px] tracking-[0.06em] text-muted-foreground uppercase">
-                  <th className="py-3 pr-4 font-medium">Member ID</th>
-                  <th className="py-3 pr-4 font-medium">Name</th>
-                  <th className="py-3 font-medium">Joined</th>
-                </tr>
-              </thead>
-              <tbody>
-                {team.members.map((m) => (
-                  <tr key={m.member_id} className="border-b border-border last:border-0">
-                    <td className="py-3.5 pr-4 font-medium">{m.member_id}</td>
-                    <td className="py-3.5 pr-4">{m.full_name}</td>
-                    <td className="py-3.5 text-muted-foreground">{day(m.joined_at)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {team.total > team.members.length && (
-              <p className="mt-4 text-sm text-muted-foreground">Showing your {team.members.length} newest members of {team.total}.</p>
-            )}
-          </div>
-        )}
-      </section>
-    </div>
+    </>
   );
 }

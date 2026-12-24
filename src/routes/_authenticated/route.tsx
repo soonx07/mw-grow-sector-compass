@@ -1,9 +1,40 @@
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet, redirect } from "@tanstack/react-router";
-import { LogOut } from "lucide-react";
+import {
+  ArrowLeftRight,
+  Award,
+  BadgeCheck,
+  CirclePlus,
+  FileText,
+  LayoutDashboard,
+  LogOut,
+  Network,
+  ShieldCheck,
+  TrendingUp,
+  UserRound,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 
 import { Logo } from "@/components/site/Logo";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarTrigger,
+  useSidebar,
+} from "@/components/ui/sidebar";
 import { useSignOut } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
+import { myStatusQuery } from "@/lib/plan.queries";
 
 // Member area gate. Client-only: the session lives in the browser, which the server cannot read.
 export const Route = createFileRoute("/_authenticated")({
@@ -16,36 +47,92 @@ export const Route = createFileRoute("/_authenticated")({
   component: MemberLayout,
 });
 
-const navLink =
-  "rounded-full px-4 py-2 text-sm font-medium text-cream/80 transition-colors hover:text-cream data-[status=active]:bg-cream/10 data-[status=active]:text-cream";
+type MemberPath =
+  | "/dashboard"
+  | "/membership"
+  | "/investments"
+  | "/top-up"
+  | "/brokerage"
+  | "/team"
+  | "/rewards"
+  | "/transactions"
+  | "/profile"
+  | "/welcome"
+  | "/admin";
+
+const MENU: { to: MemberPath; label: string; icon: LucideIcon }[] = [
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/membership", label: "Membership", icon: BadgeCheck },
+  { to: "/investments", label: "Investments", icon: TrendingUp },
+  { to: "/top-up", label: "Top-Up", icon: CirclePlus },
+  { to: "/brokerage", label: "Brokerage Income", icon: Network },
+  { to: "/team", label: "My Team & Referral", icon: Users },
+  { to: "/rewards", label: "Leadership & Rewards", icon: Award },
+  { to: "/transactions", label: "Transactions", icon: ArrowLeftRight },
+  { to: "/profile", label: "Profile", icon: UserRound },
+  { to: "/welcome", label: "Welcome Letter", icon: FileText },
+];
+
+const itemClass =
+  "h-10 text-[14px] text-sidebar-foreground/80 data-[status=active]:bg-sidebar-primary data-[status=active]:font-medium data-[status=active]:text-sidebar-primary-foreground";
+
+function MemberMenu() {
+  const { user } = Route.useRouteContext();
+  const { setOpenMobile } = useSidebar();
+  const signOut = useSignOut();
+  const { data: status } = useQuery(myStatusQuery(user.id));
+  const items = status?.isAdmin ? [...MENU, { to: "/admin" as const, label: "Admin", icon: ShieldCheck }] : MENU;
+
+  return (
+    <Sidebar className="print:hidden">
+      <SidebarHeader className="px-4 pt-5 pb-3">
+        <Logo />
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <SidebarMenu aria-label="Member menu">
+              {items.map((item) => (
+                <SidebarMenuItem key={item.to}>
+                  <SidebarMenuButton asChild className={itemClass}>
+                    <Link to={item.to} onClick={() => setOpenMobile(false)}>
+                      <item.icon className="size-4" strokeWidth={1.75} />
+                      <span>{item.label}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+      <SidebarFooter className="p-3">
+        <button
+          type="button"
+          onClick={() => void signOut()}
+          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-sidebar-accent text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-primary hover:text-sidebar-primary-foreground"
+        >
+          <LogOut className="size-4" /> Log out
+        </button>
+      </SidebarFooter>
+    </Sidebar>
+  );
+}
 
 function MemberLayout() {
-  const signOut = useSignOut();
+  const { user } = Route.useRouteContext();
   return (
-    <div className="min-h-screen bg-card">
-      <header className="p-2.5 print:hidden">
-        <div className="rounded-[22px] bg-primary text-primary-foreground">
-          <div className="site-container flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4">
-            <Logo />
-            <nav aria-label="Member" className="order-3 flex w-full items-center gap-1 sm:order-none sm:w-auto">
-              <Link to="/dashboard" className={navLink}>
-                Dashboard
-              </Link>
-              <Link to="/welcome" className={navLink}>
-                Welcome Letter
-              </Link>
-            </nav>
-            <button
-              type="button"
-              onClick={() => void signOut()}
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-accent px-5 text-sm font-medium text-accent-foreground transition-colors hover:bg-gold-deep"
-            >
-              <LogOut className="size-4" /> Log out
-            </button>
-          </div>
+    <SidebarProvider>
+      <MemberMenu />
+      <SidebarInset className="min-w-0 bg-card">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border bg-card/90 px-4 backdrop-blur print:hidden">
+          <SidebarTrigger aria-label="Open or close the menu" />
+          <p className="min-w-0 truncate text-sm text-muted-foreground">{user.email}</p>
+        </header>
+        <div className="mx-auto w-full max-w-[1200px] px-4 pt-6 pb-16 md:px-8 print:p-0">
+          <Outlet />
         </div>
-      </header>
-      <Outlet />
-    </div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }

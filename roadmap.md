@@ -5,9 +5,12 @@
 ## Business plan (membership platform)
 
 - [x] Phase 1a: registration (name, email, mobile, password, sponsor ID), login, welcome letter, member dashboard, referral link, direct team.
+- [x] Member panel with side menu: dashboard, membership, investments, top-up, brokerage preview, team, rewards progress, transactions, profile.
+- [x] $20 activation ($10 Short-Term + $10 Long-Term) and top-ups in multiples of $10: member pays outside the site and submits the reference, admin approves.
+- [x] Admin page: overview, approve/reject payments, payment instructions. Admin is whoever registers with admin@admin.com (one-time invite).
+- [ ] Owner: register admin@admin.com, then write the payment instructions on the Admin page.
 - [ ] Phase 1b: forgot password, profile editing, remaining public pages (How It Works, plans, FAQ, terms, risk disclosure).
-- [ ] Phase 2: $20 membership activation with $10 Short-Term + $10 Long-Term split, top-ups in multiples of $10 — waits on how members will pay.
-- [ ] Phase 3: 3% monthly ROI preview, 15-level brokerage (31% total) preview, financial ledger.
-- [ ] Phase 4: cashback, leadership achievements, tour & travel, awards & rewards.
-- [ ] Phase 5: wallets, withdrawals, admin panel, reports.
+- [ ] Phase 3: monthly ROI and brokerage statements with admin approval (previews exist; nothing is payable yet), financial ledger.
+- [ ] Phase 4: cashback; admin approval and history for leadership, travel and awards — waits on how rupee business-volume targets compare with dollar investments and on award values.
+- [ ] Phase 5: wallets, withdrawals, KYC, support, admin editing of rates and milestones, member management, reports and exports.
 - [ ] Phase 6: security review, calculation tests, production preparation.

@@ -70,3 +70,14 @@ export function PreviewNote({ children }: { children: ReactNode }) {
 
 export const accountLabel = (account: string | null) => (account === "short" ? "Short-Term" : account === "long" ? "Long-Term" : "Short-Term + Long-Term");
 export const kindLabel = (kind: string) => (kind === "activation" ? "Membership activation" : "Top-up");
+
+export function PaymentInstructions({ text }: { text: string }) {
+  return (
+    <div className="rounded-2xl border border-border bg-card p-5">
+      <h3 className="text-sm font-medium">How to pay</h3>
+      <p className="mt-2 text-sm leading-relaxed whitespace-pre-line text-foreground/80">
+        {text.trim() || "Payment details have not been published yet. Please ask your sponsor or the company where to send your payment."}
+      </p>
+    </div>
+  );
+}

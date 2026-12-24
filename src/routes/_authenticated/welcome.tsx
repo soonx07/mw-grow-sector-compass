@@ -35,7 +35,7 @@ function WelcomePage() {
   ];
 
   return (
-    <div className="site-container max-w-3xl pt-6 pb-16 print:p-0">
+    <div className="mx-auto max-w-3xl">
       <article className="overflow-hidden rounded-[22px] bg-background shadow-soft print:rounded-none print:shadow-none">
         <div className="bg-brand-gradient h-2" />
         <div className="p-7 md:p-12">
