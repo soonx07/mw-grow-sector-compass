@@ -1,0 +1,59 @@
+{
+  "manifestVersion": 1,
+  "sdkVersion": "1.2.0",
+  "workflowId": "income-closing",
+  "description": "Runs the automatic income closings (Short-Term ROI and Brokerage Commission) when their Indian-time closing moment has come.",
+  "workflowVersion": "v1",
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "closings": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "closings"
+    ],
+    "type": "object"
+  },
+  "triggers": [
+    {
+      "id": "income-closing-hourly",
+      "schedule": {
+        "cadence": {
+          "hourly": {}
+        },
+        "timeZone": "Asia/Kolkata",
+        "enabled": true,
+        "overlapPolicy": "skip",
+        "input": {}
+      }
+    }
+  ],
+  "graph": {
+    "source": "inferred",
+    "scope": "handler",
+    "complete": true,
+    "nodes": [
+      {
+        "id": "node-0",
+        "label": "Run due income closings",
+        "step": {
+          "stepId": "run-due-closings",
+          "description": "Runs each income closing that the admin switched to automatic and whose closing time has passed.\n- Uses Indian Standard Time and the day, time and frequency saved under Income Closing.\n- Skips a closing already done for the same period, so no income is generated twice.\n- Short-Term ROI pays each completed month of each Short-Term investment once, at the monthly rate in Plan Settings.\n- Brokerage Commission pays up to 15 sponsors above each member a share of that ROI, at the saved level percentages.\n- Members get a notice that income is ready to claim; nothing is credited to a wallet until an admin releases the claim.",
+          "executionPolicy": {
+            "maxAttempts": 1,
+            "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
+            "retryBaseMs": 500,
+            "hasCustomShouldRetry": false
+          }
+        }
+      }
+    ],
+    "edges": [],
+    "diagnostics": []
+  },
+  "current": true,
+  "routePath": "/api/workflows"
+}
