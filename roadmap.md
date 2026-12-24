@@ -12,7 +12,8 @@
 - [x] Admin Members controls (each asks the action password): edit, block, add/remove funds, direct $20 activation, Leader switch, direct login in a new tab, password reset.
 - [x] Leader modules (60-month cashback, leadership, tour & travel, awards) shown only to members switched on as Leader.
 - [x] Admin site settings: Member ID prefix, registration on/off, block website, popup (homepage / dashboard, image up to 5 MB, note up to 100 words), one mobile one ID, one email one ID, colour theme, logo, meta description, admin email and password, news marquee on the dashboard; settings page arranged in sections.
-- [ ] Owner's own database needs database update 3 (member controls and site settings).
+- [ ] Owner's own database needs database update 3 (member controls and site settings) and update 4 (income closing and payouts).
+- [x] Income Closing & Payout: closing settings per income type (IST), ROI and 15-level brokerage closings, member claims, admin release with deduction into the wallet, payout ledger with filters and CSV export in both panels, notifications, admin activity log.
 
 ## Business plan (membership platform)
 
@@ -22,7 +23,7 @@
 - [x] $20 activation ($10 Short-Term + $10 Long-Term) and top-ups in multiples of $10: member pays outside the site and submits the reference, admin approves.
 - [x] Admin page: overview, approve/reject payments, payment instructions. Admin rights are granted by hand to the owner's account (admin@admin.com once registered).
 - [ ] Phase 1b: forgot password, profile editing, remaining public pages (How It Works, plans, FAQ, terms, risk disclosure).
-- [ ] Phase 3: monthly ROI and brokerage statements with admin approval (previews exist; nothing is payable yet), financial ledger.
+- [x] Phase 3: monthly ROI and brokerage closings with admin release, payout ledger.
 - [ ] Phase 4: cashback; admin approval and history for leadership, travel and awards — waits on how rupee business-volume targets compare with dollar investments and on award values.
 - [ ] Phase 5: wallets, withdrawals, KYC, support, admin editing of rates and milestones, member management, reports and exports.
 - [ ] Phase 6: security review, calculation tests, production preparation.
