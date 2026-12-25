@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "sdkVersion": "1.2.0",
+  "sdkVersion": "1.4.0",
   "workflowId": "income-closing",
   "description": "Runs the automatic income closings (Short-Term ROI and Brokerage Commission) when their Indian-time closing moment has come.",
   "workflowVersion": "v1",
